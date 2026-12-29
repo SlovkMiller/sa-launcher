@@ -184,7 +184,7 @@ export default function App() {
   if (loadError || !state) return <div className="fatal-screen"><div className="fatal-card"><div className="fatal-icon"><AlertTriangle size={22} /></div><span className="eyebrow">SA LAUNCHER / LOCAL DATA</span><h1>{t('storageError')}</h1><p>{loadError}</p><button className="button button-primary" onClick={() => void refresh()}>{t('retry')}</button></div></div>;
 
   return <>
-    <AppShell page={page} onNavigate={setPage} profile={activeProfile} t={t}>
+    <AppShell page={page} onNavigate={setPage} profile={activeProfile} profiles={state.profiles} onSelectProfile={selectProfile} t={t}>
       {page === 'home' && <HomePage state={state} check={check} launching={starting} error={launchError} t={t} onPlay={() => void handlePlay()} onOpenFolder={() => void handleOpenFolder()} onNavigate={setPage} />}
       {page === 'explore' && <ExplorePage t={t} />}
       {page === 'library' && <LibraryPage state={state} t={t} />}

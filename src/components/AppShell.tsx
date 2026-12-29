@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { getCurrentWindow } from '@tauri-apps/api/window';
-import { Gamepad2, Home, Layers3, Settings2, FolderCog, Minus, Square, X, ChevronDown, Compass, Library, PackageOpen } from 'lucide-react';
+import { Gamepad2, Home, Layers3, Settings2, FolderCog, Minus, Square, X, ChevronDown, Compass, Library, PackageOpen, Check } from 'lucide-react';
 import type { PageId, Profile, Translate } from '../types';
 
 interface Props {
   page: PageId;
   onNavigate: (page: PageId) => void;
   profile: Profile;
+  profiles: Profile[];
+  onSelectProfile: (id: string) => void;
   t: Translate;
   children: React.ReactNode;
 }
@@ -17,7 +19,7 @@ const navGroups: { label: string; items: { id: PageId; icon: typeof Home }[] }[]
   { label: 'navOther', items: [{ id: 'settings', icon: Settings2 }] },
 ];
 
-export default function AppShell({ page, onNavigate, profile, t, children }: Props) {
+export default function AppShell({ page, onNavigate, profile, profiles, onSelectProfile, t, children }: Props) {
   const [profileMenu, setProfileMenu] = useState(false);
   const title = t(page);
   const win = getCurrentWindow();
@@ -42,14 +44,16 @@ export default function AppShell({ page, onNavigate, profile, t, children }: Pro
         <div className="topbar-heading"><span className="topbar-kicker">SA LAUNCHER</span><h1>{title}</h1></div>
         <div className="topbar-right">
           <div className="profile-switch-wrap">
-            <button className="top-profile" onClick={() => { setProfileMenu(!profileMenu); }} aria-expanded={profileMenu}>
+            <button className="top-profile" onClick={() => setProfileMenu(!profileMenu)} aria-expanded={profileMenu} aria-haspopup="menu">
               <span className="mini-profile-icon"><Layers3 size={15} /></span>
               <span className="top-profile-text"><small>{t('activeProfile')}</small><strong>{profile.name}</strong></span>
               <ChevronDown size={14} className="muted" />
             </button>
-            {profileMenu && <div className="top-profile-menu">
+            {profileMenu && <div className="top-profile-menu" role="menu">
               <div className="menu-heading">{t('changeProfile')}</div>
-              <div className="menu-hint">{t('profilesSubtitle')}</div>
+              <div className="profile-menu-options">{profiles.map((item) => <button className={`profile-menu-option ${item.id === profile.id ? 'selected' : ''}`} key={item.id} role="menuitemradio" aria-checked={item.id === profile.id} onClick={() => { onSelectProfile(item.id); setProfileMenu(false); }}>
+                <span className="profile-menu-option-icon"><Layers3 size={14} /></span><span className="profile-menu-option-copy"><strong>{item.name}</strong><small>{item.description || t('vanillaDesc')}</small></span>{item.id === profile.id && <Check size={15} className="profile-menu-check" />}
+              </button>)}</div>
               <button className="menu-action" onClick={() => { onNavigate('profiles'); setProfileMenu(false); }}>{t('profiles')} <span>→</span></button>
             </div>}
           </div>

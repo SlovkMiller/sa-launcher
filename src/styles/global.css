@@ -28,3 +28,61 @@
 .installed-list { display:flex; flex-direction:column; gap:9px; }.installed-row { display:flex; align-items:center; gap:13px; border:1px solid rgba(255,255,255,.08); background:rgba(255,255,255,.025); border-radius:12px; padding:12px 14px; }.installed-info { display:flex; flex-direction:column; gap:4px; flex:1; min-width:0; }.installed-info strong { color:#eee; overflow:hidden; text-overflow:ellipsis; }.installed-info span { color:#8f8b98; font-size:12px; }
 .pack-create { padding:18px; border:1px solid rgba(255,255,255,.08); border-radius:14px; background:rgba(255,255,255,.025); }.pack-create h3 { margin:0 0 15px; display:flex; gap:8px; align-items:center; color:#eee; font-size:15px; }.pack-fields { display:flex; flex-wrap:wrap; gap:10px; }.pack-fields input { padding:11px 12px; border:1px solid rgba(255,255,255,.1); border-radius:9px; }.pack-actions { margin-top:auto; display:flex; justify-content:space-between; gap:8px; }.danger { color:#e98a91!important; }
 @media(max-width:850px) { .pack-fields input { flex-basis:100%; }.installed-row .button { padding:8px; } }
+
+
+/* Final polish: consistent workspace rhythm, responsive cards and usable profile switcher. */
+.mods-page{width:100%;max-width:1420px;min-height:100%;margin:0 auto;padding:32px 42px 36px;gap:20px}
+.mods-page .page-intro-row{align-items:flex-end}
+.mods-page .page-intro-row h2{margin-top:8px}
+.mods-page .mods-search{width:100%;max-width:760px;height:46px;border-radius:9px;background:#15151b;border-color:#ffffff10}
+.mods-page .mods-search:focus-within{border-color:#8957e57a;box-shadow:0 0 0 3px #8957e510}
+.mods-page .category-row{display:none}
+.mods-page .source-note{max-width:900px;padding:13px 15px;border-radius:9px}
+.mods-page .source-note p{font-size:11px}
+.mods-page .source-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.mods-page .source-card{min-height:174px;padding:16px;border-radius:11px;background:linear-gradient(150deg,#1b1b23,#17171e);border-color:#ffffff0d}
+.mods-page .source-card h3{font-size:15px;letter-spacing:-.25px}
+.mods-page .source-card p{font-size:11px;line-height:1.55}
+.mods-page .provider-footnote{max-width:900px;font-size:10px}
+.mods-page .empty-mods{padding:38px 18px;border-radius:11px}
+.mods-page .pack-create{max-width:940px;border-radius:11px;background:linear-gradient(150deg,#1b1b23,#17171e);border-color:#ffffff0d}
+.mods-page .pack-fields input{background:#121217;border-color:#ffffff12;border-radius:8px;font-size:11px}
+.mods-page .pack-fields input:focus{border-color:#8957e57a;outline:none}
+.mods-page .pack-meta{font-size:10px}
+.mods-page .pack-actions .button{height:33px;font-size:10px}
+.storage-warning{border-color:#b8853b45!important;background:#855f1b12!important}
+.profile-menu-options{display:grid;gap:3px;max-height:220px;overflow:auto;margin:10px -5px 9px;padding:0 3px;scrollbar-width:thin;scrollbar-color:#4b4854 transparent}
+.profile-menu-option{display:flex;align-items:center;gap:9px;width:100%;min-width:0;padding:8px 7px;border:1px solid transparent;border-radius:7px;background:transparent;text-align:left;color:#aaa8b4}
+.profile-menu-option:hover,.profile-menu-option.selected{background:#ffffff08;border-color:#ffffff0b}
+.profile-menu-option-icon{display:grid;place-items:center;width:28px;height:28px;flex:none;border-radius:7px;background:#8957e51b;color:#b99af0}
+.profile-menu-option-copy{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.profile-menu-option-copy strong{font-size:10px;font-weight:600;color:#dedce5}
+.profile-menu-option-copy small{overflow:hidden;color:#797783;font-size:9px;text-overflow:ellipsis;white-space:nowrap}
+.profile-menu-check{flex:none;color:#b99af0}
+.install-operation-error{margin-top:12px;padding:10px 12px;border:1px solid #cf657044;border-radius:7px;background:#351e2480;color:#f1a5ab;font-size:10px;line-height:1.45;overflow-wrap:anywhere}
+@media(max-width:1180px){.mods-page{padding:27px 28px 32px}.profile-grid{grid-template-columns:repeat(2,minmax(230px,1fr))}.topbar{padding-left:25px;padding-right:20px}}
+@media(max-width:900px){.installation-layout,.settings-columns{grid-template-columns:1fr}.install-side-card{min-height:280px}.settings-aside{min-height:220px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Improve legibility while preserving the established dark/purple visual identity. */
+.nav-item{font-size:13px}
+.nav-caption{font-size:9px;letter-spacing:1.2px}
+.topbar-heading h1{font-size:17px}
+.home-page{padding:28px 34px 18px}
+.hero-card{height:348px;border-radius:15px}
+.hero-copy{padding:42px 0 0 42px}
+.hero-copy h2{font-size:40px;letter-spacing:-1.55px}
+.hero-copy>p{font-size:12px}
+.hero-label{font-size:9px}
+.button{font-size:12px}
+.section-heading p{font-size:11px}
+.quick-card{height:166px;border-radius:11px}
+.quick-main h3{font-size:16px}
+.quick-main p{font-size:10.5px}
+.text-link{font-size:10.5px}
+.page-intro-row p{font-size:12px}
+.profile-description,.profile-detail span{font-size:10px}
+.setting-label strong{font-size:11px}
+.setting-label p{font-size:10px}
+@media(max-height:760px){.hero-card{height:318px}.hero-copy h2{font-size:37px}}
+@media(max-width:1180px){.hero-copy{padding-left:34px}.hero-copy h2{font-size:36px}.home-page{padding-left:28px;padding-right:28px}}
