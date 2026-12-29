@@ -1,5 +1,6 @@
 export type PageId = 'home' | 'explore' | 'library' | 'profiles' | 'modpacks' | 'installation' | 'settings';
 export type Language = 'pt-BR' | 'en';
+export type ProfileType = 'vanilla' | 'mods';
 
 export interface Profile {
   id: string;
@@ -8,6 +9,25 @@ export interface Profile {
   icon: string;
   createdAt: string;
   modsPath: string | null;
+  type: ProfileType;
+  essentialsInstalled: boolean;
+}
+
+export interface EssentialsFilePreview {
+  path: string;
+  component: string;
+  willBackup: boolean;
+}
+
+export interface EssentialsPackPreview {
+  files: EssentialsFilePreview[];
+  fastmanFileCount: number;
+  excludedExecutableFiles: string[];
+}
+
+export interface ProfileSaveOptions {
+  archivePath: string;
+  includeFastman: boolean;
 }
 
 export interface Settings {

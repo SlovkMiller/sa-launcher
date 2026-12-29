@@ -1,17 +1,26 @@
 import { useState } from 'react';
 import { Copy, Gamepad2, Layers3, Leaf, MoreHorizontal, Plus, Sparkles, Check, CalendarDays, FolderOpen, Pencil, Trash2 } from 'lucide-react';
-import type { AppState, Profile, Translate } from '../types';
+import type { AppState, Profile, ProfileSaveOptions, Translate } from '../types';
 import { ProfileEditor, ConfirmDialog } from '../components/Dialogs';
 
 const icons: Record<string, typeof Layers3> = { layers: Layers3, leaf: Leaf, sparkles: Sparkles, gamepad: Gamepad2 };
-interface Props { state: AppState; t: Translate; onSelect: (id: string) => void; onCreate: (profile: Omit<Profile, 'id' | 'createdAt'>) => void; onEdit: (id: string, profile: Omit<Profile, 'id' | 'createdAt'>) => void; onDuplicate: (id: string) => void; onDelete: (id: string) => void; }
+interface Props {
+  state: AppState;
+  t: Translate;
+  onSelect: (id: string) => void;
+  onCreate: (profile: Omit<Profile, 'id' | 'createdAt'>, setup?: ProfileSaveOptions) => Promise<void>;
+  onEdit: (id: string, profile: Omit<Profile, 'id' | 'createdAt'>, setup?: ProfileSaveOptions) => Promise<void>;
+  onDuplicate: (id: string) => void;
+  onDelete: (id: string) => void;
+}
 export default function ProfilesPage({ state, t, onSelect, onCreate, onEdit, onDuplicate, onDelete }: Props) {
   const [editor, setEditor] = useState<{ mode: 'create' } | { mode: 'edit'; profile: Profile } | null>(null);
   const [confirm, setConfirm] = useState<Profile | null>(null);
   const [menu, setMenu] = useState<string | null>(null);
   const profile = editor?.mode === 'edit' ? editor.profile : undefined;
-  const save = (data: Omit<Profile, 'id' | 'createdAt'>) => {
-    if (editor?.mode === 'edit') onEdit(editor.profile.id, data); else onCreate(data);
+  const save = async (data: Omit<Profile, 'id' | 'createdAt'>, setup?: ProfileSaveOptions) => {
+    if (editor?.mode === 'edit') await onEdit(editor.profile.id, data, setup);
+    else await onCreate(data, setup);
     setEditor(null);
   };
   return <div className="profiles-page page-enter">
@@ -23,16 +32,16 @@ export default function ProfilesPage({ state, t, onSelect, onCreate, onEdit, onD
         const Icon = icons[item.icon] ?? Layers3;
         return <article key={item.id} className={`profile-tile ${active ? 'is-active' : ''}`}>
           <div className="profile-tile-head"><div className={`profile-avatar avatar-${item.icon}`}><Icon size={22} strokeWidth={1.8} /></div><div className="profile-card-menu-wrap"><button className="profile-menu-trigger" onClick={() => setMenu(menu === item.id ? null : item.id)} aria-label="Mais opções"><MoreHorizontal size={19} /></button>{menu === item.id && <div className="profile-context-menu"><button onClick={() => { setEditor({ mode: 'edit', profile: item }); setMenu(null); }}><Pencil size={14} />{t('edit')}</button><button onClick={() => { onDuplicate(item.id); setMenu(null); }}><Copy size={14} />{t('duplicate')}</button><button className="menu-danger" onClick={() => { setConfirm(item); setMenu(null); }}><Trash2 size={14} />{t('delete')}</button></div>}</div></div>
-          <div className="profile-tile-content"><div className="profile-title-row"><h3>{item.name}</h3>{active && <span className="active-badge"><Check size={11} />{t('selected')}</span>}</div><p className="profile-description">{item.description || t('vanillaDesc')}</p></div>
-          <div className="profile-detail"><div><FolderOpen size={14} /><span>{item.modsPath || t('noModsFolder')}</span></div><div><CalendarDays size={14} /><span>{t('created')} {item.createdAt ? new Date(item.createdAt).toLocaleDateString(state.settings.language === 'en' ? 'en-US' : 'pt-BR') : '—'}</span></div></div>
+          <div className="profile-tile-content"><div className="profile-title-row"><h3>{item.name}</h3><span className={`profile-mode-badge ${item.type === 'mods' ? 'modded' : ''}`}>{item.type === 'mods' ? t('moddedProfile') : 'Vanilla'}</span>{active && <span className="active-badge"><Check size={11} />{t('selected')}</span>}</div><p className="profile-description">{item.description || (item.type === 'mods' ? t('moddedDesc') : t('vanillaDesc'))}</p></div>
+          <div className="profile-detail"><div><FolderOpen size={14} /><span>{item.modsPath || (item.type === 'mods' ? t('profileNotPrepared') : t('noModsFolder'))}</span></div><div><CalendarDays size={14} /><span>{t('created')} {item.createdAt ? new Date(item.createdAt).toLocaleDateString(state.settings.language === 'en' ? 'en-US' : 'pt-BR') : '—'}</span></div></div>
           <div className="profile-tile-footer">{active ? <span className="active-profile-label"><span className="status-dot" />{t('activeProfile')}</span> : <button className="button button-select" onClick={() => onSelect(item.id)}>{t('select')}<span>→</span></button>}</div>
           {active && <div className="tile-accent" />}
           <span className="profile-index">{String(index + 1).padStart(2, '0')}</span>
         </article>;
       })}
-      <button className="new-profile-tile" onClick={() => setEditor({ mode: 'create' })}><span className="new-profile-icon"><Plus size={21} /></span><strong>{t('newProfile')}</strong><span>Crie uma configuração separada</span></button>
+      <button className="new-profile-tile" onClick={() => setEditor({ mode: 'create' })}><span className="new-profile-icon"><Plus size={21} /></span><strong>{t('newProfile')}</strong><span>{t('createProfileHint')}</span></button>
     </div>
-    {editor && <ProfileEditor title={editor.mode === 'edit' ? t('edit') : t('newProfile')} initial={profile} onCancel={() => setEditor(null)} onSave={save} t={t} />}
-    {confirm && <ConfirmDialog title={t('confirmDelete')} description={`${confirm.name}. ${state.profiles.length <= 1 ? t('cannotDeleteLast') : t('deleteWarning')}`} confirmText={t('delete')} danger onCancel={() => setConfirm(null)} onConfirm={() => { if (state.profiles.length > 1) onDelete(confirm.id); setConfirm(null); }} t={t} />}
+    {editor && <ProfileEditor title={editor.mode === 'edit' ? t('edit') : t('newProfile')} initial={profile} installationPath={state.installationPath} onCancel={() => setEditor(null)} onSave={save} t={t} />}
+    {confirm && <ConfirmDialog title={t('confirmDelete')} description={`${confirm.name}. ${state.profiles.length <= 1 ? t('cannotDeleteLast') : `${t('deleteWarning')} ${confirm.type === 'mods' ? t('profileDeleteKeepsFiles') : ''}`}`} confirmText={t('delete')} danger onCancel={() => setConfirm(null)} onConfirm={() => { if (state.profiles.length > 1) onDelete(confirm.id); setConfirm(null); }} t={t} />}
   </div>;
 }

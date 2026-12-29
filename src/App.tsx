@@ -13,13 +13,13 @@ import SettingsPage from './pages/SettingsPage';
 import ExplorePage from './pages/ExplorePage';
 import LibraryPage from './pages/LibraryPage';
 import ModpacksPage from './pages/ModpacksPage';
-import { detectInstallation, launchGame, loadState, persistState, validateInstallation } from './services/launcher';
+import { detectInstallation, duplicateModProfile, launchGame, loadState, persistState, prepareModProfile, validateInstallation } from './services/launcher';
 import { translate } from './services/i18n';
-import type { AppState, InstallationCheck, PageId, Profile } from './types';
+import type { AppState, InstallationCheck, PageId, Profile, ProfileSaveOptions } from './types';
 
 const defaults: AppState = {
   installationPath: null,
-  profiles: [{ id: 'vanilla-default', name: 'Vanilla', description: 'A experiência original de San Andreas.', icon: 'layers', createdAt: new Date().toISOString(), modsPath: null }],
+  profiles: [{ id: 'vanilla-default', name: 'Vanilla', description: 'A experiência original de San Andreas.', icon: 'layers', createdAt: new Date().toISOString(), modsPath: null, type: 'vanilla', essentialsInstalled: false }],
   selectedProfileId: 'vanilla-default',
   lastProfileId: null,
   settings: { minimizeOnLaunch: false, launchArgs: '', language: 'pt-BR' },
@@ -102,21 +102,51 @@ export default function App() {
     setState((previous) => previous ? ({ ...previous, settings: { ...previous.settings, ...partial } }) : previous);
   };
   const selectProfile = (id: string) => setState((previous) => previous ? ({ ...previous, selectedProfileId: id }) : previous);
-  const createProfile = (data: Omit<Profile, 'id' | 'createdAt'>) => {
-    const item: Profile = { ...data, id: crypto.randomUUID(), createdAt: new Date().toISOString() };
+  const createProfile = async (data: Omit<Profile, 'id' | 'createdAt'>, setup?: ProfileSaveOptions) => {
+    if (!state) throw new Error(t('storageError'));
+    const id = crypto.randomUUID();
+    let prepared: { modsPath: string; backupPath: string | null } | null = null;
+    if (setup) {
+      if (!state.installationPath) throw new Error(t('chooseInstallFirst'));
+      prepared = await prepareModProfile(setup.archivePath, state.installationPath, id, setup.includeFastman);
+    }
+    const item: Profile = {
+      ...data,
+      id,
+      createdAt: new Date().toISOString(),
+      modsPath: prepared?.modsPath ?? data.modsPath,
+      essentialsInstalled: prepared ? true : data.essentialsInstalled,
+    };
     setState((previous) => previous ? ({ ...previous, profiles: [...previous.profiles, item] }) : previous);
-    showNotice(t('saved'));
+    showNotice(prepared?.backupPath ? `${t('profileReady')} ${t('backupAt')} ${prepared.backupPath}` : t('profileReady'));
   };
-  const editProfile = (id: string, data: Omit<Profile, 'id' | 'createdAt'>) => {
-    setState((previous) => previous ? ({ ...previous, profiles: previous.profiles.map((item) => item.id === id ? { ...item, ...data } : item) }) : previous);
-    showNotice(t('saved'));
+  const editProfile = async (id: string, data: Omit<Profile, 'id' | 'createdAt'>, setup?: ProfileSaveOptions) => {
+    if (!state) throw new Error(t('storageError'));
+    let prepared: { modsPath: string; backupPath: string | null } | null = null;
+    if (setup) {
+      if (!state.installationPath) throw new Error(t('chooseInstallFirst'));
+      prepared = await prepareModProfile(setup.archivePath, state.installationPath, id, setup.includeFastman);
+    }
+    const updated = { ...data, ...(prepared ? { modsPath: prepared.modsPath, essentialsInstalled: true } : {}) };
+    setState((previous) => previous ? ({ ...previous, profiles: previous.profiles.map((item) => item.id === id ? { ...item, ...updated } : item) }) : previous);
+    showNotice(prepared?.backupPath ? `${t('profileReady')} ${t('backupAt')} ${prepared.backupPath}` : t('saved'));
   };
-  const duplicateProfile = (id: string) => {
+  const duplicateProfile = async (id: string) => {
     const original = state?.profiles.find((item) => item.id === id);
     if (!original || !state) return;
-    const copy: Profile = { ...original, id: crypto.randomUUID(), name: `${original.name} (cópia)`, createdAt: new Date().toISOString() };
-    setState({ ...state, profiles: [...state.profiles, copy] });
-    showNotice(t('saved'));
+    const idCopy = crypto.randomUUID();
+    try {
+      let modsPath = original.modsPath;
+      if (original.type === 'mods') {
+        if (!state.installationPath) throw new Error(t('chooseInstallFirst'));
+        modsPath = await duplicateModProfile(state.installationPath, original.id, idCopy);
+      }
+      const copy: Profile = { ...original, id: idCopy, name: `${original.name} (cópia)`, createdAt: new Date().toISOString(), modsPath };
+      setState((previous) => previous ? ({ ...previous, profiles: [...previous.profiles, copy] }) : previous);
+      showNotice(t('saved'));
+    } catch (error) {
+      showNotice(`${t('launchFailed')} ${String(error)}`, 'error');
+    }
   };
   const deleteProfile = (id: string) => {
     if (!state || state.profiles.length <= 1) return;
@@ -150,7 +180,7 @@ export default function App() {
     if (!status?.valid) { setLaunchError(t('invalidInstallToast')); setPage('installation'); return; }
     setStarting(true);
     try {
-      await launchGame(status.path ?? state.installationPath, state.settings.launchArgs);
+      await launchGame(status.path ?? state.installationPath, state.settings.launchArgs, activeProfile.type ?? 'vanilla', activeProfile.id);
       setState((previous) => previous ? ({ ...previous, lastProfileId: previous.selectedProfileId }) : previous);
       showNotice(t('launchSuccess'));
       if (state.settings.minimizeOnLaunch) await getCurrentWindow().minimize();
@@ -189,7 +219,7 @@ export default function App() {
       {page === 'explore' && <ExplorePage t={t} />}
       {page === 'library' && <LibraryPage state={state} t={t} />}
       {page === 'modpacks' && <ModpacksPage t={t} />}
-      {page === 'profiles' && <ProfilesPage state={state} t={t} onSelect={selectProfile} onCreate={createProfile} onEdit={editProfile} onDuplicate={duplicateProfile} onDelete={deleteProfile} />}
+      {page === 'profiles' && <ProfilesPage state={state} t={t} onSelect={selectProfile} onCreate={createProfile} onEdit={editProfile} onDuplicate={(id) => void duplicateProfile(id)} onDelete={deleteProfile} />}
       {page === 'installation' && <InstallationPage state={state} check={check} t={t} onSetPath={chooseInstall} onCheck={handleInstallCheck} />}
       {page === 'settings' && <SettingsPage state={state} t={t} onSettings={updateSettings} onConfirmReset={() => setResetConfirm(true)} />}
     </AppShell>

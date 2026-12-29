@@ -86,3 +86,43 @@
 .setting-label p{font-size:10px}
 @media(max-height:760px){.hero-card{height:318px}.hero-copy h2{font-size:37px}}
 @media(max-width:1180px){.hero-copy{padding-left:34px}.hero-copy h2{font-size:36px}.home-page{padding-left:28px;padding-right:28px}}
+
+
+/* Perfis Vanilla/Com mods e prévia segura do Essentials Pack */
+.profile-editor-card{width:min(620px,calc(100vw - 60px));max-height:calc(100vh - 42px);display:flex;flex-direction:column}
+.profile-editor-body{overflow:auto;scrollbar-width:thin;scrollbar-color:#403d49 transparent}
+.profile-type-options{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.profile-type-choice{position:relative;min-height:67px;display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #ffffff12;border-radius:8px;background:#141419;text-align:left;transition:.16s}
+.profile-type-choice:hover{border-color:#ffffff26;background:#191820}
+.profile-type-choice.selected{border-color:#8e62df70;background:#231d2e}
+.profile-type-icon{width:32px;height:32px;flex:none;border-radius:8px;display:grid;place-items:center;color:#94cda5;background:#25402f}
+.profile-type-icon.modded{color:#c4a5ff;background:#35264c}
+.profile-type-choice>span:nth-child(2){display:flex;flex-direction:column;gap:4px;min-width:0}
+.profile-type-choice strong{font-size:10px;color:#e4e1ea;font-weight:650}
+.profile-type-choice small{font-size:8px;line-height:1.35;color:#85828f}
+.profile-type-check{margin-left:auto;flex:none;color:#bda1f5}
+.profile-mode-badge{flex:none;padding:3px 6px;border-radius:20px;border:1px solid #71aa8035;background:#2e67401b;color:#95c9a1;font-size:8px;white-space:nowrap}
+.profile-mode-badge.modded{border-color:#8e62df42;background:#8e62df20;color:#c7aaff}
+.profile-title-row h3{max-width:54%}
+.profile-caveat{display:flex;align-items:flex-start;gap:7px;margin-top:9px;padding:8px 9px;border:1px solid #d3a75a2b;border-radius:7px;background:#d3a75a0d;color:#c8b287;font-size:8px;line-height:1.45}
+.profile-caveat svg{flex:none;color:#d3ad6d}
+.fastman-option{display:flex;align-items:flex-start;gap:9px;margin-top:10px;padding:9px;border:1px solid #ffffff0d;border-radius:7px;background:#ffffff04;cursor:pointer}
+.fastman-option input{margin:2px 0 0;accent-color:#8957e5}
+.fastman-option>span{display:flex;flex-direction:column;gap:3px}
+.fastman-option strong{font-size:9px;color:#d4d0dc;font-weight:600}
+.fastman-option small{font-size:8px;line-height:1.4;color:#85828f}
+.pack-preview-status{margin-top:9px;color:#bba1ef;font-size:9px}
+.pack-preview-card{margin-top:10px;padding:10px;border:1px solid #72ad8130;border-radius:8px;background:#2e674010}
+.pack-preview-heading{display:flex;align-items:center;gap:7px;color:#a9d4b2}
+.pack-preview-heading strong{font-size:9px;font-weight:650}
+.pack-preview-heading span{margin-left:auto;color:#cfb77e;font-size:8px}
+.pack-preview-card>p{margin:5px 0 0;color:#9693a0;font-size:8px;line-height:1.45}
+.pack-preview-list{display:grid;gap:3px;margin-top:8px;padding-top:7px;border-top:1px solid #ffffff0b;color:#aaa7b2;font:8px ui-monospace,SFMono-Regular,Consolas,monospace}
+.pack-preview-card>p.excluded-files{color:#c7a879}
+.pack-preview-card>p.backup-note{color:#89bd97}
+.managed-mods-path{display:grid;grid-template-columns:17px 1fr;align-items:center;gap:5px 8px;margin-top:14px;padding:10px;border:1px solid #ffffff0e;border-radius:7px;background:#141419;color:#b8a0eb}
+.managed-mods-path span{overflow:hidden;color:#c5c1cf;font-size:9px;text-overflow:ellipsis;white-space:nowrap}
+.managed-mods-path small{grid-column:2;color:#7f7c89;font-size:8px}
+.managed-mods-path .button{grid-column:2;justify-self:start;height:28px;padding:0 9px;font-size:8px}
+.profile-editor-card .modal-footer{flex:none}
+@media(max-width:600px){.profile-editor-card{width:calc(100vw - 24px)}.profile-type-options{grid-template-columns:1fr}.profile-title-row h3{max-width:47%}}

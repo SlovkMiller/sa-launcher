@@ -7,6 +7,21 @@ use std::{
 };
 use tauri::Manager;
 
+mod essentials;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum ProfileType {
+    Vanilla,
+    Mods,
+}
+
+impl Default for ProfileType {
+    fn default() -> Self {
+        Self::Vanilla
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Profile {
@@ -20,6 +35,10 @@ pub struct Profile {
     pub created_at: String,
     #[serde(default)]
     pub mods_path: Option<String>,
+    #[serde(default, rename = "type")]
+    pub profile_type: ProfileType,
+    #[serde(default)]
+    pub essentials_installed: bool,
 }
 
 fn default_icon() -> String {
@@ -77,6 +96,8 @@ fn default_profiles() -> Vec<Profile> {
         icon: "layers".into(),
         created_at: "".into(),
         mods_path: None,
+        profile_type: ProfileType::Vanilla,
+        essentials_installed: false,
     }]
 }
 impl Default for AppState {
@@ -316,21 +337,83 @@ fn validate_installation(path: Option<String>) -> InstallationCheck {
 }
 
 #[tauri::command]
-fn launch_game(path: String, arguments: String) -> Result<(), String> {
+fn launch_game(
+    path: String,
+    arguments: String,
+    profile_type: ProfileType,
+    profile_id: String,
+) -> Result<(), String> {
     let directory = PathBuf::from(&path);
     if !directory.is_dir() {
         return Err("A pasta configurada para o jogo não existe mais.".into());
     }
     let executable = game_executable(&directory).ok_or_else(|| "Não foi encontrado um executável compatível do GTA San Andreas (gta_sa.exe / gta-sa.exe).".to_string())?;
     // A linha é dividida em argumentos; nunca é executada por um shell.
-    let parsed_args = shell_words::split(&arguments)
+    let mut parsed_args = shell_words::split(&arguments)
         .map_err(|e| format!("Confira os argumentos de inicialização: {e}"))?;
+    if parsed_args.iter().any(|arg| {
+        matches!(
+            arg.to_ascii_lowercase().as_str(),
+            "-nomods" | "-mod" | "-modprof"
+        )
+    }) {
+        return Err("Remova -nomods, -mod e -modprof dos argumentos personalizados; o launcher escolhe o perfil selecionado.".into());
+    }
+    match profile_type {
+        ProfileType::Vanilla => {
+            if directory.join("modloader.asi").is_file() {
+                parsed_args.push("-nomods".into());
+            }
+        }
+        ProfileType::Mods => {
+            let name = essentials::profile_name(&profile_id)?;
+            let modloader = directory.join("modloader");
+            let profile_ini = modloader.join(".profiles").join(format!("{name}.ini"));
+            let mods_dir = modloader.join(&name);
+            if !directory.join("modloader.asi").is_file()
+                || !profile_ini.is_file()
+                || !mods_dir.is_dir()
+            {
+                return Err("Este perfil ainda não está preparado no ModLoader. Edite-o e instale o Essentials Pack para continuar.".into());
+            }
+            parsed_args.push("-modprof".into());
+            parsed_args.push(name);
+        }
+    }
     Command::new(&executable)
         .args(parsed_args)
         .current_dir(&directory)
         .spawn()
         .map(|_| ())
         .map_err(|e| format!("Não foi possível iniciar GTA San Andreas: {e}"))
+}
+
+#[tauri::command(rename_all = "camelCase")]
+fn preview_essentials_pack(
+    archive_path: String,
+    game_path: String,
+    include_fastman: bool,
+) -> Result<essentials::PackPreview, String> {
+    essentials::preview_pack(&archive_path, &game_path, include_fastman)
+}
+
+#[tauri::command(rename_all = "camelCase")]
+fn prepare_mod_profile(
+    archive_path: String,
+    game_path: String,
+    profile_id: String,
+    include_fastman: bool,
+) -> Result<essentials::PreparedProfile, String> {
+    essentials::install_and_prepare(&archive_path, &game_path, &profile_id, include_fastman)
+}
+
+#[tauri::command(rename_all = "camelCase")]
+fn duplicate_mod_profile(
+    game_path: String,
+    source_profile_id: String,
+    target_profile_id: String,
+) -> Result<String, String> {
+    essentials::duplicate_profile(&game_path, &source_profile_id, &target_profile_id)
 }
 
 #[derive(Debug, Serialize)]
@@ -409,7 +492,10 @@ pub fn run() {
             validate_installation,
             detect_installation,
             list_installed_mods,
-            launch_game
+            launch_game,
+            preview_essentials_pack,
+            prepare_mod_profile,
+            duplicate_mod_profile
         ])
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o SA Launcher");
