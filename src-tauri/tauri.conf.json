@@ -1,0 +1,53 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "SA Launcher",
+  "version": "0.1.0",
+  "identifier": "com.salabs.launcher",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://127.0.0.1:5173",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "SA Launcher",
+        "width": 1360,
+        "height": 850,
+        "minWidth": 1080,
+        "minHeight": 700,
+        "resizable": true,
+        "decorations": false,
+        "center": true,
+        "backgroundColor": "#101014"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' asset: data:; style-src 'self' 'unsafe-inline'; script-src 'self'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "icons/icon.png",
+      "icons/icon.ico"
+    ],
+    "shortDescription": "Launcher desktop para Grand Theft Auto: San Andreas",
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDRBRDE1MEM2RDNCNjc3QjcKUldTM2Q3YlR4bERSU3VNZTZoOU54S0ZRbnlUWHA3UFBHU2pOQXFuTHBLUUEyOVBmWmNubFhKTE4K",
+      "endpoints": [
+        "https://github.com/MarlonMotamiller/sa-launcher/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  }
+}

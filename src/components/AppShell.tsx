@@ -1,0 +1,66 @@
+import { useState } from 'react';
+import { getCurrentWindow } from '@tauri-apps/api/window';
+import { Gamepad2, Home, Layers3, Settings2, FolderCog, Minus, Square, X, ChevronDown, Compass, Library, PackageOpen } from 'lucide-react';
+import type { PageId, Profile, Translate } from '../types';
+
+interface Props {
+  page: PageId;
+  onNavigate: (page: PageId) => void;
+  profile: Profile;
+  t: Translate;
+  children: React.ReactNode;
+}
+
+const navGroups: { label: string; items: { id: PageId; icon: typeof Home }[] }[] = [
+  { label: 'navPrimary', items: [{ id: 'home', icon: Home }, { id: 'explore', icon: Compass }, { id: 'library', icon: Library }] },
+  { label: 'navManage', items: [{ id: 'profiles', icon: Layers3 }, { id: 'modpacks', icon: PackageOpen }, { id: 'installation', icon: FolderCog }] },
+  { label: 'navOther', items: [{ id: 'settings', icon: Settings2 }] },
+];
+
+export default function AppShell({ page, onNavigate, profile, t, children }: Props) {
+  const [profileMenu, setProfileMenu] = useState(false);
+  const title = t(page);
+  const win = getCurrentWindow();
+  return <div className="app-frame">
+    <aside className="sidebar">
+      <div className="brand" data-tauri-drag-region>
+        <div className="brand-mark"><Gamepad2 size={21} strokeWidth={2.15} /></div>
+        <div className="brand-copy"><strong>SA <span>Launcher</span></strong><small>FOR SAN ANDREAS</small></div>
+      </div>
+      <nav className="side-nav" aria-label="Navegação principal">
+        {navGroups.map((group) => <div className="nav-group" key={group.label}><div className="nav-caption">{t(group.label)}</div>{group.items.map(({ id, icon: Icon }) => <button key={id} className={`nav-item ${page === id ? 'active' : ''}`} onClick={() => onNavigate(id)}>
+          <Icon size={18} strokeWidth={1.8} /><span>{t(id)}</span>{page === id && <span className="nav-current" />}
+        </button>)}</div>)}
+      </nav>
+      <div className="sidebar-bottom">
+        <div className="sidebar-status"><span className="status-dot" /><span>{t('offline')}</span></div>
+        <div className="version-label">{t('version')}</div>
+      </div>
+    </aside>
+    <section className="main-shell">
+      <header className="topbar" data-tauri-drag-region>
+        <div className="topbar-heading"><span className="topbar-kicker">SA LAUNCHER</span><h1>{title}</h1></div>
+        <div className="topbar-right">
+          <div className="profile-switch-wrap">
+            <button className="top-profile" onClick={() => { setProfileMenu(!profileMenu); }} aria-expanded={profileMenu}>
+              <span className="mini-profile-icon"><Layers3 size={15} /></span>
+              <span className="top-profile-text"><small>{t('activeProfile')}</small><strong>{profile.name}</strong></span>
+              <ChevronDown size={14} className="muted" />
+            </button>
+            {profileMenu && <div className="top-profile-menu">
+              <div className="menu-heading">{t('changeProfile')}</div>
+              <div className="menu-hint">{t('profilesSubtitle')}</div>
+              <button className="menu-action" onClick={() => { onNavigate('profiles'); setProfileMenu(false); }}>{t('profiles')} <span>→</span></button>
+            </div>}
+          </div>
+          <div className="window-controls" data-tauri-drag-region="false">
+            <button aria-label="Minimizar" onClick={() => void win.minimize()}><Minus size={15} /></button>
+            <button aria-label="Maximizar" onClick={() => void win.toggleMaximize()}><Square size={12} /></button>
+            <button aria-label="Fechar" className="close-window" onClick={() => void win.close()}><X size={16} /></button>
+          </div>
+        </div>
+      </header>
+      <main className="page-content" key={page}>{children}</main>
+    </section>
+  </div>;
+}

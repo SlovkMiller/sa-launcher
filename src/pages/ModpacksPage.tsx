@@ -1,0 +1,14 @@
+import { useEffect, useState } from 'react';
+import { Download, PackageOpen, Plus, Trash2 } from 'lucide-react';
+import type { Translate } from '../types';
+type Pack={id:string;name:string;description:string;createdAt:string};
+export default function ModpacksPage({t}:{t:Translate}) { const [packs,setPacks]=useState<Pack[]>([]); const [name,setName]=useState(''); const [description,setDescription]=useState('');
+ useEffect(()=>{try{setPacks(JSON.parse(localStorage.getItem('sa-launcher-modpacks')||'[]'));}catch{setPacks([]);}},[]);
+ const save=(next:Pack[])=>{setPacks(next);localStorage.setItem('sa-launcher-modpacks',JSON.stringify(next));};
+ const create=()=>{if(!name.trim())return;save([...packs,{id:crypto.randomUUID(),name:name.trim(),description:description.trim(),createdAt:new Date().toISOString()}]);setName('');setDescription('');};
+ const exportPack=(pack:Pack)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({format:'sa-launcher-modpack',version:1,...pack,mods:[]},null,2)],{type:'application/json'}));a.download=`${pack.name.replace(/[^a-z0-9-_]/gi,'_')}.json`;a.click();URL.revokeObjectURL(a.href);};
+ return <div className="page-enter mods-page"><div className="page-intro-row"><div><span className="eyebrow">SA LAUNCHER / COLEÇÕES</span><h2>{t('modpacks')}</h2><p>Organize e exporte coleções locais; instalação de pacotes ainda não automatizada.</p></div></div>
+ <section className="pack-create"><h3><Plus size={17}/>Novo modpack</h3><div className="pack-fields"><input value={name} onChange={e=>setName(e.target.value)} placeholder="Nome do modpack"/><input value={description} onChange={e=>setDescription(e.target.value)} placeholder="Descrição opcional"/><button className="button button-primary" onClick={create}>Criar</button></div></section>
+ <div className="section-heading"><div><span className="eyebrow">{packs.length} COLEÇÕES</span><p>Os dados são armazenados localmente neste dispositivo.</p></div><div className="heading-rule"/></div>
+ {!packs.length?<div className="empty-mods"><PackageOpen size={28}/><h3>Comece uma coleção</h3><p>Crie um modpack e exporte um manifesto JSON para compartilhar.</p></div>:<div className="source-grid">{packs.map(p=><article className="source-card" key={p.id}><div className="card-topline"><div className="card-icon purple"><PackageOpen size={18}/></div><span className="eyebrow">MANIFESTO LOCAL</span></div><h3>{p.name}</h3><p>{p.description||'Sem descrição.'}</p><p className="pack-meta">0 mods associados</p><div className="pack-actions"><button className="button button-outline" onClick={()=>exportPack(p)}><Download size={15}/>Exportar JSON</button><button className="button button-quiet danger" onClick={()=>save(packs.filter(x=>x.id!==p.id))} aria-label="Excluir"><Trash2 size={15}/></button></div></article>)}</div>}</div>
+}

@@ -1,14 +1,13 @@
-# Source legado React/Tauri: mantido localmente para referência, não publicado no port nativo
-/src/
-/src-tauri/
-/index.html
-/package.json
-/package-lock.json
-/tsconfig.json
+# Public desktop app source: React + Tauri
 node_modules/
 dist/
+src-tauri/target/
 
-# .NET builds and publish output
+# Local WPF port retained only as a private workspace backup
+/native/
+/installer/
+
+# Builds, logs, editor state
 **/bin/
 **/obj/
 publish/
@@ -17,8 +16,6 @@ artifacts/
 *.pdb
 *.msi
 *.nsis.zip
-
-# Local/editor files
 .DS_Store
 *.log
 .vs/

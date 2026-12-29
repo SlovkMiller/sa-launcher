@@ -1,0 +1,200 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { openPath } from '@tauri-apps/plugin-opener';
+import { getCurrentWindow } from '@tauri-apps/api/window';
+import { check as checkForUpdate, type Update } from '@tauri-apps/plugin-updater';
+import { relaunch } from '@tauri-apps/plugin-process';
+import { AlertTriangle, Check, X } from 'lucide-react';
+import AppShell from './components/AppShell';
+import { ConfirmDialog } from './components/Dialogs';
+import HomePage from './pages/HomePage';
+import ProfilesPage from './pages/ProfilesPage';
+import InstallationPage from './pages/InstallationPage';
+import SettingsPage from './pages/SettingsPage';
+import ExplorePage from './pages/ExplorePage';
+import LibraryPage from './pages/LibraryPage';
+import ModpacksPage from './pages/ModpacksPage';
+import { detectInstallation, launchGame, loadState, persistState, validateInstallation } from './services/launcher';
+import { translate } from './services/i18n';
+import type { AppState, InstallationCheck, PageId, Profile } from './types';
+
+const defaults: AppState = {
+  installationPath: null,
+  profiles: [{ id: 'vanilla-default', name: 'Vanilla', description: 'A experiência original de San Andreas.', icon: 'layers', createdAt: new Date().toISOString(), modsPath: null }],
+  selectedProfileId: 'vanilla-default',
+  lastProfileId: null,
+  settings: { minimizeOnLaunch: false, launchArgs: '', language: 'pt-BR' },
+};
+
+type Notice = { id: number; text: string; kind: 'success' | 'error' };
+
+export default function App() {
+  const [state, setState] = useState<AppState | null>(null);
+  const [page, setPage] = useState<PageId>('home');
+  const [check, setCheck] = useState<InstallationCheck | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [starting, setStarting] = useState(false);
+  const [loadError, setLoadError] = useState('');
+  const [launchError, setLaunchError] = useState('');
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [resetConfirm, setResetConfirm] = useState(false);
+  const [availableUpdate, setAvailableUpdate] = useState<Update | null>(null);
+  const [installingUpdate, setInstallingUpdate] = useState(false);
+  const [updateProgress, setUpdateProgress] = useState('');
+  const t = useCallback((key: string) => translate(state?.settings.language ?? 'pt-BR', key), [state?.settings.language]);
+
+  const refresh = useCallback(async () => {
+    setLoading(true); setLoadError('');
+    try {
+      const loaded = await loadState();
+      const withProfileDates = {
+        ...loaded,
+        profiles: loaded.profiles.map((profile) => profile.createdAt ? profile : { ...profile, createdAt: new Date().toISOString() }),
+      };
+      setState(withProfileDates);
+      if (loaded.installationPath) {
+        try { setCheck(await validateInstallation(loaded.installationPath)); }
+        catch { setCheck({ valid: false, path: loaded.installationPath, executablePath: null, message: 'Não foi possível verificar a pasta.' }); }
+      } else {
+        try { const detected = await detectInstallation(); setCheck(detected); if (detected.valid && detected.path) setState({ ...withProfileDates, installationPath: detected.path }); }
+        catch { setCheck({ valid: false, path: null, executablePath: null, message: 'Selecione manualmente a pasta do jogo.' }); }
+      }
+    } catch (error) {
+      setLoadError(String(error));
+    } finally { setLoading(false); }
+  }, []);
+
+  useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => {
+    if (!state) return;
+    let active = true;
+    const checkForUpdates = async () => {
+      try {
+        const update = await checkForUpdate();
+        if (active && update) setAvailableUpdate(update);
+      } catch (error) {
+        console.warn('Não foi possível verificar atualizações:', error);
+      }
+    };
+    void checkForUpdates();
+    const timer = window.setInterval(() => void checkForUpdates(), 30 * 60 * 1000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, [state !== null]);
+  useEffect(() => {
+    if (!state) return;
+    const timer = window.setTimeout(() => {
+      void persistState(state).catch((error) => showNotice(`${t('saveFailed')} ${String(error)}`, 'error'));
+    }, 280);
+    return () => window.clearTimeout(timer);
+  }, [state, t]);
+
+  const showNotice = (text: string, kind: Notice['kind'] = 'success') => {
+    setNotice({ id: Date.now(), text, kind });
+  };
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(null), 3600);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+
+  const activeProfile = useMemo(() => state?.profiles.find((item) => item.id === state.selectedProfileId) ?? state?.profiles[0] ?? defaults.profiles[0], [state]);
+
+  const updateSettings = (partial: Partial<AppState['settings']>) => {
+    setState((previous) => previous ? ({ ...previous, settings: { ...previous.settings, ...partial } }) : previous);
+  };
+  const selectProfile = (id: string) => setState((previous) => previous ? ({ ...previous, selectedProfileId: id }) : previous);
+  const createProfile = (data: Omit<Profile, 'id' | 'createdAt'>) => {
+    const item: Profile = { ...data, id: crypto.randomUUID(), createdAt: new Date().toISOString() };
+    setState((previous) => previous ? ({ ...previous, profiles: [...previous.profiles, item] }) : previous);
+    showNotice(t('saved'));
+  };
+  const editProfile = (id: string, data: Omit<Profile, 'id' | 'createdAt'>) => {
+    setState((previous) => previous ? ({ ...previous, profiles: previous.profiles.map((item) => item.id === id ? { ...item, ...data } : item) }) : previous);
+    showNotice(t('saved'));
+  };
+  const duplicateProfile = (id: string) => {
+    const original = state?.profiles.find((item) => item.id === id);
+    if (!original || !state) return;
+    const copy: Profile = { ...original, id: crypto.randomUUID(), name: `${original.name} (cópia)`, createdAt: new Date().toISOString() };
+    setState({ ...state, profiles: [...state.profiles, copy] });
+    showNotice(t('saved'));
+  };
+  const deleteProfile = (id: string) => {
+    if (!state || state.profiles.length <= 1) return;
+    const profiles = state.profiles.filter((item) => item.id !== id);
+    const replacement = profiles[0].id;
+    setState({ ...state, profiles, selectedProfileId: state.selectedProfileId === id ? replacement : state.selectedProfileId, lastProfileId: state.lastProfileId === id ? null : state.lastProfileId });
+    showNotice(t('saved'));
+  };
+  const chooseInstall = (path: string | null) => {
+    if (!state) return;
+    setState({ ...state, installationPath: path });
+    setLaunchError('');
+  };
+  const handleInstallCheck = (nextCheck: InstallationCheck) => {
+    setCheck(nextCheck);
+    if (nextCheck.valid && nextCheck.path && state) {
+      setState((previous) => previous ? ({ ...previous, installationPath: nextCheck.path }) : previous);
+    }
+  };
+  const handleOpenFolder = async () => {
+    if (!state?.installationPath) { setPage('installation'); return; }
+    try { await openPath(state.installationPath); }
+    catch (error) { showNotice(`${t('openFolderFailed')} ${String(error)}`, 'error'); }
+  };
+  const handlePlay = async () => {
+    setLaunchError('');
+    if (!state?.installationPath) { setLaunchError(t('chooseInstallFirst')); setPage('installation'); return; }
+    let status = check;
+    try { status = await validateInstallation(state.installationPath); setCheck(status); }
+    catch (error) { setLaunchError(String(error)); return; }
+    if (!status?.valid) { setLaunchError(t('invalidInstallToast')); setPage('installation'); return; }
+    setStarting(true);
+    try {
+      await launchGame(status.path ?? state.installationPath, state.settings.launchArgs);
+      setState((previous) => previous ? ({ ...previous, lastProfileId: previous.selectedProfileId }) : previous);
+      showNotice(t('launchSuccess'));
+      if (state.settings.minimizeOnLaunch) await getCurrentWindow().minimize();
+    } catch (error) { setLaunchError(String(error)); showNotice(`${t('launchFailed')} ${String(error)}`, 'error'); }
+    finally { setStarting(false); }
+  };
+  const resetSettings = () => {
+    updateSettings({ ...defaults.settings });
+    setResetConfirm(false);
+    showNotice(t('saved'));
+  };
+  const installAvailableUpdate = async () => {
+    if (!availableUpdate || installingUpdate) return;
+    setInstallingUpdate(true);
+    setUpdateProgress(t('downloadingUpdate'));
+    try {
+      await availableUpdate.downloadAndInstall((event) => {
+        if (event.event === 'Progress') setUpdateProgress(t('downloadingUpdate'));
+        if (event.event === 'Finished') setUpdateProgress(t('installingUpdate'));
+      });
+      setUpdateProgress(t('restartingUpdate'));
+      await relaunch();
+    } catch (error) {
+      setInstallingUpdate(false);
+      setAvailableUpdate(null);
+      showNotice(`${t('updateFailed')} ${String(error)}`, 'error');
+    }
+  };
+
+  if (loading) return <div className="loading-screen"><div className="loading-brand"><span className="brand-mark"><span className="spinner" /></span><div><strong>SA <span>Launcher</span></strong><small>{t('loading')}</small></div></div><div className="loading-line"><span /></div></div>;
+  if (loadError || !state) return <div className="fatal-screen"><div className="fatal-card"><div className="fatal-icon"><AlertTriangle size={22} /></div><span className="eyebrow">SA LAUNCHER / LOCAL DATA</span><h1>{t('storageError')}</h1><p>{loadError}</p><button className="button button-primary" onClick={() => void refresh()}>{t('retry')}</button></div></div>;
+
+  return <>
+    <AppShell page={page} onNavigate={setPage} profile={activeProfile} t={t}>
+      {page === 'home' && <HomePage state={state} check={check} launching={starting} error={launchError} t={t} onPlay={() => void handlePlay()} onOpenFolder={() => void handleOpenFolder()} onNavigate={setPage} />}
+      {page === 'explore' && <ExplorePage t={t} />}
+      {page === 'library' && <LibraryPage state={state} t={t} />}
+      {page === 'modpacks' && <ModpacksPage t={t} />}
+      {page === 'profiles' && <ProfilesPage state={state} t={t} onSelect={selectProfile} onCreate={createProfile} onEdit={editProfile} onDuplicate={duplicateProfile} onDelete={deleteProfile} />}
+      {page === 'installation' && <InstallationPage state={state} check={check} t={t} onSetPath={chooseInstall} onCheck={handleInstallCheck} />}
+      {page === 'settings' && <SettingsPage state={state} t={t} onSettings={updateSettings} onConfirmReset={() => setResetConfirm(true)} />}
+    </AppShell>
+    {notice && <div className={`toast toast-${notice.kind}`} role="status"><span className="toast-icon">{notice.kind === 'success' ? <Check size={15} /> : <AlertTriangle size={15} />}</span><span>{notice.text}</span><button onClick={() => setNotice(null)} aria-label={t('close')}><X size={15} /></button></div>}
+    {resetConfirm && <ConfirmDialog title={t('resetConfirm')} description={t('resetDescription')} confirmText={t('confirm')} onCancel={() => setResetConfirm(false)} onConfirm={resetSettings} t={t} />}
+    {availableUpdate && <ConfirmDialog title={installingUpdate ? t('updateInstalling') : t('updateAvailable')} description={installingUpdate ? updateProgress : `${t('updateVersion')} ${availableUpdate.version}${availableUpdate.body ? `\n\n${availableUpdate.body}` : ''}`} confirmText={installingUpdate ? updateProgress : t('installUpdate')} onCancel={() => { if (!installingUpdate) setAvailableUpdate(null); }} onConfirm={() => void installAvailableUpdate()} t={t} />}
+  </>;
+}
