@@ -1,0 +1,31 @@
+# Source legado React/Tauri: mantido localmente para referência, não publicado no port nativo
+/src/
+/src-tauri/
+/index.html
+/package.json
+/package-lock.json
+/tsconfig.json
+node_modules/
+dist/
+
+# .NET builds and publish output
+**/bin/
+**/obj/
+publish/
+updater-publish/
+artifacts/
+*.pdb
+*.msi
+*.nsis.zip
+
+# Local/editor files
+.DS_Store
+*.log
+.vs/
+.vscode/
+
+# Signing material and generated signatures — never commit secrets
+*.key
+*.pem
+*.sig
+.tauri/
