@@ -1,8 +1,9 @@
 import { ArrowUpRight, Code2, ExternalLink, Gamepad2, Heart, ShieldCheck, Tag } from 'lucide-react';
+import packageInfo from '../../package.json';
 import type { Translate } from '../types';
 
-const APP_VERSION = '0.1.8';
-const REPOSITORY = 'https://github.com/MarlonMotamiller/sa-launcher';
+const APP_VERSION = packageInfo.version;
+const REPOSITORY = 'https://github.com/SlovkMiller/sa-launcher';
 
 export default function AboutPage({ t }: { t: Translate }) {
   return <div className="page-enter info-page about-page">
@@ -20,7 +21,7 @@ export default function AboutPage({ t }: { t: Translate }) {
       <article className="about-card"><div className="about-card-icon"><Code2 size={17} /></div><span className="eyebrow">TECNOLOGIA</span><h3>Tauri 2 · React · TypeScript</h3><p>Interface React com TypeScript e aplicação desktop Tauri.</p></article>
       <article className="about-card"><div className="about-card-icon"><ShieldCheck size={17} /></div><span className="eyebrow">LICENÇAS</span><h3>Créditos de terceiros</h3><p>Os componentes e assets de terceiros mantêm as licenças indicadas por seus autores e distribuidores. Consulte os arquivos de licença incluídos no projeto e nos pacotes.</p></article>
     </div>
-    <div className="about-repo"><div><strong>Repositório oficial</strong><span>MarlonMotamiller / sa-launcher</span></div><a href={REPOSITORY} target="_blank" rel="noreferrer" aria-label="Abrir GitHub"><ExternalLink size={17} /></a></div>
+    <div className="about-repo"><div><strong>Repositório oficial</strong><span>SlovkMiller / sa-launcher</span></div><a href={REPOSITORY} target="_blank" rel="noreferrer" aria-label="Abrir GitHub"><ExternalLink size={17} /></a></div>
     <p className="about-footnote">A marca Grand Theft Auto e os elementos associados pertencem aos respectivos titulares. Este projeto não é afiliado nem endossado pela Rockstar Games.</p>
   </div>;
 }

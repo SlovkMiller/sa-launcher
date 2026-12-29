@@ -12,7 +12,7 @@ type Release = {
   draft: boolean;
 };
 
-const API_URL = 'https://api.github.com/repos/MarlonMotamiller/sa-launcher/releases?per_page=12';
+const API_URL = 'https://api.github.com/repos/SlovkMiller/sa-launcher/releases?per_page=12';
 
 export default function NewsPage({ t }: { t: Translate }) {
   const [releases, setReleases] = useState<Release[]>([]);
@@ -53,7 +53,7 @@ export default function NewsPage({ t }: { t: Translate }) {
       <div><span className="eyebrow">SA LAUNCHER / GITHUB RELEASES</span><h2>{t('news')}</h2><p>Versões estáveis e notas publicadas no repositório oficial.</p></div>
       <button className="button button-outline" onClick={() => void load()} disabled={loading}><RefreshCw size={15} className={loading ? 'spinning' : ''} />Atualizar</button>
     </div>
-    <div className="release-source"><span className="release-source-icon"><Newspaper size={19} /></span><div><strong>Fonte oficial do projeto</strong><p>Este feed lê GitHub Releases em tempo real. Commits comuns e changelogs não publicados não são apresentados como releases.</p></div><a href="https://github.com/MarlonMotamiller/sa-launcher/releases" target="_blank" rel="noreferrer" aria-label="Abrir GitHub Releases"><ExternalLink size={16} /></a></div>
+    <div className="release-source"><span className="release-source-icon"><Newspaper size={19} /></span><div><strong>Fonte oficial do projeto</strong><p>Este feed lê GitHub Releases em tempo real. Commits comuns e changelogs não publicados não são apresentados como releases.</p></div><a href="https://github.com/SlovkMiller/sa-launcher/releases" target="_blank" rel="noreferrer" aria-label="Abrir GitHub Releases"><ExternalLink size={16} /></a></div>
     {loading && <div className="empty-mods"><span className="spinner" /><h3>Carregando releases…</h3><p>Consultando a API pública do GitHub.</p></div>}
     {!loading && error && <div className="release-error" role="alert"><strong>Não foi possível carregar as novidades.</strong><p>{error}</p><button className="button button-outline" onClick={() => void load()}><RefreshCw size={14} />Tentar novamente</button></div>}
     {!loading && !error && releases.length === 0 && <div className="empty-mods"><Sparkles size={28} /><h3>Nenhuma release estável encontrada</h3><p>Confira o repositório oficial para mais informações.</p></div>}

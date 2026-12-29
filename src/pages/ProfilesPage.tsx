@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Copy, Gamepad2, Layers3, Leaf, MoreHorizontal, Plus, Sparkles, Check, CalendarDays, FolderOpen, Pencil, Trash2, Search, SlidersHorizontal } from 'lucide-react';
+import { Copy, Gamepad2, Layers3, Leaf, MoreHorizontal, Plus, Sparkles, Check, CalendarDays, FolderOpen, Pencil, Trash2, Search, SlidersHorizontal, Play } from 'lucide-react';
 import type { AppState, Profile, ProfileSaveOptions, Translate } from '../types';
 import { ProfileEditor, ConfirmDialog } from '../components/Dialogs';
 
@@ -8,12 +8,13 @@ interface Props {
   state: AppState;
   t: Translate;
   onSelect: (id: string) => void;
+  onPlay: (id: string) => void;
   onCreate: (profile: Omit<Profile, 'id' | 'createdAt'>, setup?: ProfileSaveOptions) => Promise<void>;
   onEdit: (id: string, profile: Omit<Profile, 'id' | 'createdAt'>, setup?: ProfileSaveOptions) => Promise<void>;
   onDuplicate: (id: string) => void;
   onDelete: (id: string) => void;
 }
-export default function ProfilesPage({ state, t, onSelect, onCreate, onEdit, onDuplicate, onDelete }: Props) {
+export default function ProfilesPage({ state, t, onSelect, onPlay, onCreate, onEdit, onDuplicate, onDelete }: Props) {
   const [editor, setEditor] = useState<{ mode: 'create' } | { mode: 'edit'; profile: Profile } | null>(null);
   const [confirm, setConfirm] = useState<Profile | null>(null);
   const [menu, setMenu] = useState<string | null>(null);
@@ -41,7 +42,7 @@ export default function ProfilesPage({ state, t, onSelect, onCreate, onEdit, onD
           <div className="profile-tile-head"><div className={`profile-avatar avatar-${item.icon}`}><Icon size={22} strokeWidth={1.8} /></div><div className="profile-card-menu-wrap"><button className="profile-menu-trigger" onClick={() => setMenu(menu === item.id ? null : item.id)} aria-label="Mais opções"><MoreHorizontal size={19} /></button>{menu === item.id && <div className="profile-context-menu"><button onClick={() => { setEditor({ mode: 'edit', profile: item }); setMenu(null); }}><Pencil size={14} />{t('edit')}</button><button onClick={() => { onDuplicate(item.id); setMenu(null); }}><Copy size={14} />{t('duplicate')}</button><button className="menu-danger" onClick={() => { setConfirm(item); setMenu(null); }}><Trash2 size={14} />{t('delete')}</button></div>}</div></div>
           <div className="profile-tile-content"><div className="profile-title-row"><h3>{item.name}</h3><span className={`profile-mode-badge ${item.type === 'mods' ? 'modded' : ''}`}>{item.type === 'mods' ? t('moddedProfile') : 'Vanilla'}</span>{active && <span className="active-badge"><Check size={11} />{t('selected')}</span>}</div><p className="profile-description">{item.description || (item.type === 'mods' ? t('moddedDesc') : t('vanillaDesc'))}</p></div>
           <div className="profile-detail"><div><FolderOpen size={14} /><span>{item.modsPath || (item.type === 'mods' ? t('profileNotPrepared') : t('noModsFolder'))}</span></div><div><CalendarDays size={14} /><span>{t('created')} {item.createdAt ? new Date(item.createdAt).toLocaleDateString(state.settings.language === 'en' ? 'en-US' : 'pt-BR') : '—'}</span></div></div>
-          <div className="profile-tile-footer">{active ? <span className="active-profile-label"><span className="status-dot" />{t('activeProfile')}</span> : <button className="button button-select" onClick={() => onSelect(item.id)}>{t('select')}<span>→</span></button>}</div>
+          <div className="profile-tile-footer">{active ? <span className="active-profile-label"><span className="status-dot" />{t('activeProfile')}</span> : <button className="button button-select" onClick={() => onSelect(item.id)}>{t('select')}<span>→</span></button>}<button className="button button-profile-play" title={t('profilePlay')} aria-label={`${t('profilePlay')}: ${item.name}`} onClick={() => onPlay(item.id)}><Play size={13} fill="currentColor" />{t('play')}</button></div>
           {active && <div className="tile-accent" />}
           <span className="profile-index">{String(index + 1).padStart(2, '0')}</span>
         </article>;

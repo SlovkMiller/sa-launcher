@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { Gamepad2, Home, Layers3, Settings2, FolderCog, Minus, Square, X, ChevronDown, Compass, Library, PackageOpen, Check, Newspaper, Info } from 'lucide-react';
+import packageInfo from '../../package.json';
 import type { PageId, Profile, Translate } from '../types';
 
 interface Props {
@@ -9,6 +10,7 @@ interface Props {
   profile: Profile;
   profiles: Profile[];
   onSelectProfile: (id: string) => void;
+  installationValid: boolean;
   t: Translate;
   children: React.ReactNode;
 }
@@ -19,7 +21,7 @@ const navGroups: { label: string; items: { id: PageId; icon: typeof Home }[] }[]
   { label: 'navOther', items: [{ id: 'news', icon: Newspaper }, { id: 'settings', icon: Settings2 }, { id: 'about', icon: Info }] },
 ];
 
-export default function AppShell({ page, onNavigate, profile, profiles, onSelectProfile, t, children }: Props) {
+export default function AppShell({ page, onNavigate, profile, profiles, onSelectProfile, installationValid, t, children }: Props) {
   const [profileMenu, setProfileMenu] = useState(false);
   const title = t(page);
   const win = getCurrentWindow();
@@ -35,8 +37,8 @@ export default function AppShell({ page, onNavigate, profile, profiles, onSelect
         </button>)}</div>)}
       </nav>
       <div className="sidebar-bottom">
-        <div className="sidebar-status"><span className="status-dot" /><span>{t('offline')}</span></div>
-        <div className="version-label">{t('version')}</div>
+        <div className="sidebar-status" title={installationValid ? t('validInstall') : t('notDetected')}><span className={`status-dot ${installationValid ? '' : 'status-dot-warn'}`} /><span>{installationValid ? t('validInstall') : t('notDetected')}</span></div>
+        <div className="version-label">{t('appName')} · v{packageInfo.version}</div>
       </div>
     </aside>
     <section className="main-shell">

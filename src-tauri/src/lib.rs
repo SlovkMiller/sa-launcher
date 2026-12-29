@@ -425,6 +425,20 @@ pub struct InstalledMod {
     pub source: String,
 }
 
+fn is_launcher_support_entry(container: &str, name: &str) -> bool {
+    let normalized = name.to_ascii_lowercase();
+    match container {
+        "modloader" => {
+            matches!(
+                normalized.as_str(),
+                ".data" | ".profiles" | ".cache" | "_essentials"
+            ) || normalized.starts_with("sa_launcher_")
+        }
+        "CLEO" => matches!(normalized.as_str(), "cleo_saves" | "cleo_text"),
+        _ => false,
+    }
+}
+
 #[tauri::command]
 fn list_installed_mods(game_path: Option<String>) -> Result<Vec<InstalledMod>, String> {
     let Some(root) = game_path
@@ -442,6 +456,10 @@ fn list_installed_mods(game_path: Option<String>) -> Result<Vec<InstalledMod>, S
         if let Ok(entries) = fs::read_dir(&folder) {
             for entry in entries.flatten() {
                 let path = entry.path();
+                let entry_name = entry.file_name().to_string_lossy().into_owned();
+                if is_launcher_support_entry(folder_name, &entry_name) {
+                    continue;
+                }
                 if path.is_dir()
                     || path.extension().is_some_and(|ext| {
                         ext.to_string_lossy().eq_ignore_ascii_case("asi")
@@ -477,6 +495,23 @@ fn list_installed_mods(game_path: Option<String>) -> Result<Vec<InstalledMod>, S
     }
     result.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
     Ok(result)
+}
+
+#[cfg(test)]
+mod mod_inventory_tests {
+    use super::is_launcher_support_entry;
+
+    #[test]
+    fn excludes_launcher_profiles_and_support_folders_from_mod_inventory() {
+        for folder in [".data", ".profiles", "_ESSENTIALS", "SA_LAUNCHER_ABC"] {
+            assert!(is_launcher_support_entry("modloader", folder));
+        }
+        for folder in ["cleo_saves", "CLEO_TEXT"] {
+            assert!(is_launcher_support_entry("CLEO", folder));
+        }
+        assert!(!is_launcher_support_entry("modloader", "VehiclePack"));
+        assert!(!is_launcher_support_entry("CLEO", "my-script.cs"));
+    }
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]

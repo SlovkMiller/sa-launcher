@@ -182,17 +182,18 @@ export default function App() {
     try { await openPath(state.installationPath); }
     catch (error) { showNotice(`${t('openFolderFailed')} ${String(error)}`, 'error'); }
   };
-  const handlePlay = async () => {
+  const handlePlay = async (profileId?: string) => {
     setLaunchError('');
     if (!state?.installationPath) { setLaunchError(t('chooseInstallFirst')); setPage('installation'); return; }
+    const profileToLaunch = state.profiles.find((item) => item.id === profileId) ?? activeProfile;
     let status = check;
     try { status = await validateInstallation(state.installationPath); setCheck(status); }
     catch (error) { setLaunchError(String(error)); return; }
     if (!status?.valid) { setLaunchError(t('invalidInstallToast')); setPage('installation'); return; }
     setStarting(true);
     try {
-      await launchGame(status.path ?? state.installationPath, state.settings.launchArgs, activeProfile.type ?? 'vanilla', activeProfile.id);
-      setState((previous) => previous ? ({ ...previous, lastProfileId: previous.selectedProfileId }) : previous);
+      await launchGame(status.path ?? state.installationPath, state.settings.launchArgs, profileToLaunch.type ?? 'vanilla', profileToLaunch.id);
+      setState((previous) => previous ? ({ ...previous, selectedProfileId: profileToLaunch.id, lastProfileId: profileToLaunch.id }) : previous);
       showNotice(t('launchSuccess'));
       if (state.settings.minimizeOnLaunch) await getCurrentWindow().minimize();
     } catch (error) { setLaunchError(String(error)); showNotice(`${t('launchFailed')} ${String(error)}`, 'error'); }
@@ -225,12 +226,12 @@ export default function App() {
   if (loadError || !state) return <div className="fatal-screen"><div className="fatal-card"><div className="fatal-icon"><AlertTriangle size={22} /></div><span className="eyebrow">SA LAUNCHER / LOCAL DATA</span><h1>{t('storageError')}</h1><p>{loadError}</p><button className="button button-primary" onClick={() => void refresh()}>{t('retry')}</button></div></div>;
 
   return <>
-    <AppShell page={page} onNavigate={setPage} profile={activeProfile} profiles={state.profiles} onSelectProfile={selectProfile} t={t}>
-      {page === 'home' && <HomePage state={state} check={check} launching={starting} error={launchError} t={t} onPlay={() => void handlePlay()} onOpenFolder={() => void handleOpenFolder()} onNavigate={setPage} />}
+    <AppShell page={page} onNavigate={setPage} profile={activeProfile} profiles={state.profiles} onSelectProfile={selectProfile} installationValid={check?.valid ?? false} t={t}>
+      {page === 'home' && <HomePage state={state} check={check} updateAvailable={availableUpdate !== null} updateVersion={availableUpdate?.version ?? null} launching={starting} error={launchError} t={t} onPlay={() => void handlePlay()} onOpenFolder={() => void handleOpenFolder()} onNavigate={setPage} />}
       {page === 'explore' && <ExplorePage t={t} />}
       {page === 'library' && <LibraryPage state={state} t={t} />}
       {page === 'modpacks' && <ModpacksPage t={t} />}
-      {page === 'profiles' && <ProfilesPage state={state} t={t} onSelect={selectProfile} onCreate={createProfile} onEdit={editProfile} onDuplicate={(id) => void duplicateProfile(id)} onDelete={deleteProfile} />}
+      {page === 'profiles' && <ProfilesPage state={state} t={t} onSelect={selectProfile} onPlay={(id) => void handlePlay(id)} onCreate={createProfile} onEdit={editProfile} onDuplicate={(id) => void duplicateProfile(id)} onDelete={deleteProfile} />}
       {page === 'installation' && <InstallationPage state={state} check={check} t={t} onSetPath={chooseInstall} onCheck={handleInstallCheck} />}
       {page === 'settings' && <SettingsPage state={state} t={t} onSettings={updateSettings} onConfirmReset={() => setResetConfirm(true)} onCheckUpdates={() => void runUpdateCheck(true)} checkingUpdates={checkingUpdates} />}
       {page === 'news' && <NewsPage t={t} />}

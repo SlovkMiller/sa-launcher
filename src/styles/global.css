@@ -191,3 +191,67 @@
 .profile-empty{grid-column:1/-1;min-height:175px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;border:1px dashed #ffffff18;border-radius:11px;color:#938f9d;text-align:center}
 .profile-empty svg{color:#a989e4}.profile-empty strong{font-size:11px;color:#d0cbd8}.profile-empty span{font-size:9px;color:#797683}
 @media(max-width:700px){.profile-toolbar{align-items:stretch;flex-direction:column}.profile-search{max-width:none}.profile-filters{justify-content:center}}
+
+
+/* Home do redesign: banner vetorial autoral, dados verificados e atalhos navegáveis. */
+:root{--bg:#0d0d12;--panel:#15151e;--panel-2:#1c1b26;--purple:#8957e5;--purple-bright:#a47aff;--text:#f5f3fa;--muted:#92909f}
+body{background:var(--bg);color:var(--text)}
+.sidebar{background:#111117;border-right-color:#ffffff0b}
+.brand{height:86px}
+.nav-group{padding-bottom:2px}
+.nav-item{height:42px;border-radius:8px}
+.nav-item.active{box-shadow:inset 0 0 0 1px #a47aff16}
+.main-shell{background:radial-gradient(ellipse at 90% -10%,#58348616,transparent 35%),var(--bg)}
+.topbar{height:76px;flex-basis:76px;background:#101016a8;backdrop-filter:blur(12px)}
+.home-page{max-width:1480px;padding:28px 34px 20px}
+.home-hero{height:350px;border-radius:16px;background:#201b29;box-shadow:0 24px 56px #0005}
+.home-hero .hero-art{background-image:linear-gradient(90deg,#17151feF 0%,#17151fe3 24%,#17151f91 48%,#17151f08 100%),url('../assets/san-andreas-skyline.svg');background-size:cover;background-position:center 54%;filter:saturate(.93)}
+.home-hero .hero-grain{background:linear-gradient(0deg,#100f18a8,transparent 43%),linear-gradient(90deg,transparent 56%,#14111b12)}
+.home-hero .hero-copy{padding:43px 0 0 43px;width:min(62%,660px)}
+.home-hero .hero-copy h2{font-size:clamp(34px,3vw,44px);letter-spacing:-1.8px;line-height:1.04}
+.home-hero .hero-label{color:#d6c9e7}
+.home-hero .hero-copy>p{color:#c1bbc9;font-size:12px}
+.home-hero .hero-edition{right:23px;bottom:15px;font-size:9px;color:#f0d4bc}
+.home-hero .hero-index{right:22px;top:19px;font-size:9px;color:#f4dfcf}
+.art-disclosure{position:absolute;right:22px;bottom:36px;z-index:2;max-width:300px;padding:6px 9px;border:1px solid #ffffff25;border-radius:6px;background:#14121b8a;color:#e0d7e2;font-size:8px;line-height:1.35;text-align:right;backdrop-filter:blur(5px)}
+.hero-profile-chip{border:1px solid #ffffff20;background:#17151dbd;backdrop-filter:blur(10px)}
+.home-status-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:15px}
+.home-status-card{min-width:0;min-height:92px;display:flex;align-items:center;gap:11px;padding:14px 13px;border:1px solid #ffffff0d;border-radius:11px;background:linear-gradient(145deg,#191820,#14141b);text-align:left;transition:transform .18s,border-color .18s,background .18s}
+.home-status-card:hover{transform:translateY(-2px);border-color:#9a77e34b;background:linear-gradient(145deg,#201b2a,#17151f)}
+.home-status-icon{width:35px;height:35px;display:grid;place-items:center;flex:none;border:1px solid #ffffff0c;border-radius:9px;background:#ffffff08;color:#a9a1ba}
+.home-status-icon.violet{color:#c2a7fa;background:#8957e51a;border-color:#8957e531}
+.home-status-icon.blue{color:#93b7e0;background:#31527b28;border-color:#4d72a33b}
+.home-status-icon.amber{color:#e2bc83;background:#75552124;border-color:#c5944930}
+.home-status-icon.good{color:#93d2a3;background:#326a4023;border-color:#5c9d6c33}
+.home-status-icon.warn{color:#e2bc83;background:#75552124;border-color:#c5944930}
+.home-status-copy{min-width:0;display:flex;flex:1;flex-direction:column;gap:4px}
+.home-status-copy small{overflow:hidden;color:#8f8b9a;font-size:8px;font-weight:700;letter-spacing:.85px;text-overflow:ellipsis;white-space:nowrap}
+.home-status-copy strong{overflow:hidden;color:#eeebf3;font:650 14px Manrope,sans-serif;text-overflow:ellipsis;white-space:nowrap}
+.home-status-copy em{overflow:hidden;color:#8e8a98;font-size:9px;font-style:normal;text-overflow:ellipsis;white-space:nowrap}
+.home-status-arrow{flex:none;color:#696574}
+.home-lower-grid{display:grid;grid-template-columns:1.12fr .88fr;gap:13px;margin-top:14px}
+.home-panel{min-width:0;min-height:166px;padding:17px 18px 14px;border:1px solid #ffffff0d;border-radius:11px;background:linear-gradient(150deg,#1a1922,#15151b)}
+.home-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.home-panel-heading .eyebrow{font-size:8px;color:#aaa2b6}
+.home-panel-heading h3{margin:5px 0 0;overflow:hidden;color:#eeeaf4;font:700 16px Manrope,sans-serif;letter-spacing:-.35px;text-overflow:ellipsis;white-space:nowrap}
+.home-panel>p{margin:9px 0;color:#9692a0;font-size:10px;line-height:1.55}
+.recent-profile-icon{width:33px;height:33px;display:grid;place-items:center;flex:none;border:1px solid #8957e537;border-radius:9px;background:#8957e51c;color:#c5a8ff}
+.recent-profile-icon.violet{color:#c5a8ff}
+.home-panel-footer{display:flex;align-items:center;gap:7px;margin-top:12px;padding-top:10px;border-top:1px solid #ffffff0b;color:#9692a0;font-size:9px}
+.home-panel-footer button{display:flex;align-items:center;gap:6px;margin-left:auto;padding:5px 7px;border:1px solid transparent;border-radius:6px;background:transparent;color:#bfa4f5;font-size:9px}
+.home-panel-footer button:hover{border-color:#ffffff12;background:#ffffff08;color:#dfd0ff}
+.home-shortcuts{display:grid;gap:5px;margin-top:10px}
+.home-shortcuts button{height:30px;display:flex;align-items:center;gap:9px;padding:0 8px;border:1px solid transparent;border-radius:6px;background:transparent;color:#a39eae;text-align:left;font-size:10px;transition:background .15s,color .15s}
+.home-shortcuts button:hover{background:#ffffff08;color:#e5dff0}
+.home-shortcuts button svg:first-child{color:#ad91e7}
+.home-shortcuts button svg:last-child{margin-left:auto;color:#6c6876}
+.home-footer{padding-top:3px}
+.status-dot-warn{background:#d7a95c;box-shadow:0 0 8px #d7a95c55}
+.profile-tile-footer{gap:8px}
+.button-profile-play{height:29px;margin-left:auto;padding:0 10px;border-color:#9064dd48;background:#8957e51c;color:#d1baff;font-size:9px}
+.button-profile-play:hover{border-color:#a47aff8a;background:#8957e538;color:#f1eaff}
+.profile-tile-footer>.button-select{margin-right:auto}
+@media(max-width:1180px){.home-page{padding-left:25px;padding-right:25px}.home-hero .hero-copy{padding-left:32px}.home-status-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-status-card{min-height:82px}}
+@media(max-width:850px){.home-lower-grid{grid-template-columns:1fr}.home-hero{height:320px}.home-hero .hero-copy{width:75%}.home-status-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.home-page{padding:18px 14px}.home-hero{height:310px}.home-hero .hero-copy{width:88%;padding:28px 0 0 20px}.home-hero .hero-copy h2{font-size:30px}.home-status-grid{grid-template-columns:1fr}.home-hero .hero-index{display:none}.art-disclosure{left:16px;right:16px;bottom:42px;max-width:none;text-align:left}}
+@media(prefers-reduced-motion:reduce){.home-status-card,.home-shortcuts button,.button-profile-play{transition:none}}
