@@ -2,8 +2,8 @@ import type { Language } from '../types';
 
 const messages: Record<Language, Record<string, string>> = {
   'pt-BR': {
-    home: 'Início', explore: 'Explorar', libraryPage: 'Biblioteca', profiles: 'Perfis', modpacks: 'Modpacks', installation: 'Instalação', settings: 'Configurações', navPrimary: 'PRINCIPAL', navManage: 'GERENCIAMENTO', navOther: 'OUTROS',
-    ready: 'Tudo pronto para jogar', offline: 'Pronto para usar offline', version: 'VERSÃO 0.1.0',
+    home: 'Início', explore: 'Explorar', libraryPage: 'Biblioteca', profiles: 'Perfis', modpacks: 'Modpacks', installation: 'Instalação', settings: 'Configurações', news: 'Novidades', about: 'Sobre', navPrimary: 'PRINCIPAL', navManage: 'GERENCIAMENTO', navOther: 'OUTROS',
+    ready: 'Tudo pronto para jogar', offline: 'Pronto para usar offline', version: 'VERSÃO 0.1.8',
     library: 'Biblioteca', gameTitle: 'Grand Theft Auto: San Andreas',
     gameDescription: 'Uma cidade. Três protagonistas. Infinitas possibilidades.',
     play: 'Jogar', playing: 'Iniciando…', openFolder: 'Abrir pasta do jogo',
@@ -13,6 +13,7 @@ const messages: Record<Language, Record<string, string>> = {
     quickAccess: 'Acesso rápido', launchDescription: 'Sua instalação, seus perfis — tudo em um só lugar.',
     yourProfiles: 'Seus perfis', profilesSubtitle: 'Organize diferentes configurações do jogo em espaços separados.',
     newProfile: 'Novo perfil', profileCount: 'perfis', selected: 'Selecionado', select: 'Selecionar',
+    profileSearch: 'Buscar perfis…', profileFilters: 'Filtrar perfis', allProfiles: 'Todos', noProfileResults: 'Nenhum perfil corresponde à busca', adjustProfileFilters: 'Altere o texto ou o filtro para ver outros perfis.',
     edit: 'Editar', duplicate: 'Duplicar', delete: 'Excluir', vanillaDesc: 'A experiência original de San Andreas.',
     modsFolder: 'PASTA DE MODS', noModsFolder: 'Nenhuma pasta vinculada', created: 'Criado',
     profileName: 'Nome do perfil', profileDescription: 'Descrição', optional: 'Opcional',
@@ -56,8 +57,8 @@ const messages: Record<Language, Record<string, string>> = {
     confirm: 'Confirmar', close: 'Fechar', gameInstall: 'Instalação do jogo',
   },
   en: {
-    home: 'Home', explore: 'Explore', libraryPage: 'Library', profiles: 'Profiles', modpacks: 'Modpacks', installation: 'Installation', settings: 'Settings', navPrimary: 'MAIN', navManage: 'MANAGEMENT', navOther: 'OTHER',
-    ready: 'Ready to play', offline: 'Ready to use offline', version: 'VERSION 0.1.0',
+    home: 'Home', explore: 'Explore', libraryPage: 'Library', profiles: 'Profiles', modpacks: 'Modpacks', installation: 'Installation', settings: 'Settings', news: 'What’s New', about: 'About', navPrimary: 'MAIN', navManage: 'MANAGEMENT', navOther: 'OTHER',
+    ready: 'Ready to play', offline: 'Ready to use offline', version: 'VERSION 0.1.8',
     library: 'Library', gameTitle: 'Grand Theft Auto: San Andreas',
     gameDescription: 'One city. Three protagonists. Endless possibilities.',
     play: 'Play', playing: 'Starting…', openFolder: 'Open game folder',
@@ -67,6 +68,7 @@ const messages: Record<Language, Record<string, string>> = {
     quickAccess: 'Quick access', launchDescription: 'Your installation, your profiles — all in one place.',
     yourProfiles: 'Your profiles', profilesSubtitle: 'Keep different game setups organized in separate spaces.',
     newProfile: 'New profile', profileCount: 'profiles', selected: 'Selected', select: 'Select',
+    profileSearch: 'Search profiles…', profileFilters: 'Filter profiles', allProfiles: 'All', noProfileResults: 'No profiles match this search', adjustProfileFilters: 'Change the text or filter to see other profiles.',
     edit: 'Edit', duplicate: 'Duplicate', delete: 'Delete', vanillaDesc: 'The original San Andreas experience.',
     modsFolder: 'MODS FOLDER', noModsFolder: 'No folder linked', created: 'Created',
     profileName: 'Profile name', profileDescription: 'Description', optional: 'Optional',

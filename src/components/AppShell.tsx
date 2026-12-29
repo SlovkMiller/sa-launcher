@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { getCurrentWindow } from '@tauri-apps/api/window';
-import { Gamepad2, Home, Layers3, Settings2, FolderCog, Minus, Square, X, ChevronDown, Compass, Library, PackageOpen, Check } from 'lucide-react';
+import { Gamepad2, Home, Layers3, Settings2, FolderCog, Minus, Square, X, ChevronDown, Compass, Library, PackageOpen, Check, Newspaper, Info } from 'lucide-react';
 import type { PageId, Profile, Translate } from '../types';
 
 interface Props {
@@ -16,7 +16,7 @@ interface Props {
 const navGroups: { label: string; items: { id: PageId; icon: typeof Home }[] }[] = [
   { label: 'navPrimary', items: [{ id: 'home', icon: Home }, { id: 'explore', icon: Compass }, { id: 'library', icon: Library }] },
   { label: 'navManage', items: [{ id: 'profiles', icon: Layers3 }, { id: 'modpacks', icon: PackageOpen }, { id: 'installation', icon: FolderCog }] },
-  { label: 'navOther', items: [{ id: 'settings', icon: Settings2 }] },
+  { label: 'navOther', items: [{ id: 'news', icon: Newspaper }, { id: 'settings', icon: Settings2 }, { id: 'about', icon: Info }] },
 ];
 
 export default function AppShell({ page, onNavigate, profile, profiles, onSelectProfile, t, children }: Props) {

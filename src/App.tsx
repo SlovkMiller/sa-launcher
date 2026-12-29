@@ -13,6 +13,8 @@ import SettingsPage from './pages/SettingsPage';
 import ExplorePage from './pages/ExplorePage';
 import LibraryPage from './pages/LibraryPage';
 import ModpacksPage from './pages/ModpacksPage';
+import NewsPage from './pages/NewsPage';
+import AboutPage from './pages/AboutPage';
 import { detectInstallation, duplicateModProfile, launchGame, loadState, persistState, prepareModProfile, validateInstallation } from './services/launcher';
 import { translate } from './services/i18n';
 import type { AppState, InstallationCheck, PageId, Profile, ProfileSaveOptions } from './types';
@@ -117,7 +119,7 @@ export default function App() {
     let prepared: { modsPath: string; backupPath: string | null } | null = null;
     if (setup) {
       if (!state.installationPath) throw new Error(t('chooseInstallFirst'));
-      prepared = await prepareModProfile(setup.archivePath, state.installationPath, id, setup.includeFastman);
+      prepared = await prepareModProfile(setup.archivePath, state.installationPath, id);
     }
     const item: Profile = {
       ...data,
@@ -134,7 +136,7 @@ export default function App() {
     let prepared: { modsPath: string; backupPath: string | null } | null = null;
     if (setup) {
       if (!state.installationPath) throw new Error(t('chooseInstallFirst'));
-      prepared = await prepareModProfile(setup.archivePath, state.installationPath, id, setup.includeFastman);
+      prepared = await prepareModProfile(setup.archivePath, state.installationPath, id);
     }
     const updated = { ...data, ...(prepared ? { modsPath: prepared.modsPath, essentialsInstalled: true } : {}) };
     setState((previous) => previous ? ({ ...previous, profiles: previous.profiles.map((item) => item.id === id ? { ...item, ...updated } : item) }) : previous);
@@ -231,6 +233,8 @@ export default function App() {
       {page === 'profiles' && <ProfilesPage state={state} t={t} onSelect={selectProfile} onCreate={createProfile} onEdit={editProfile} onDuplicate={(id) => void duplicateProfile(id)} onDelete={deleteProfile} />}
       {page === 'installation' && <InstallationPage state={state} check={check} t={t} onSetPath={chooseInstall} onCheck={handleInstallCheck} />}
       {page === 'settings' && <SettingsPage state={state} t={t} onSettings={updateSettings} onConfirmReset={() => setResetConfirm(true)} onCheckUpdates={() => void runUpdateCheck(true)} checkingUpdates={checkingUpdates} />}
+      {page === 'news' && <NewsPage t={t} />}
+      {page === 'about' && <AboutPage t={t} />}
     </AppShell>
     {notice && <div className={`toast toast-${notice.kind}`} role="status"><span className="toast-icon">{notice.kind === 'success' ? <Check size={15} /> : <AlertTriangle size={15} />}</span><span>{notice.text}</span><button onClick={() => setNotice(null)} aria-label={t('close')}><X size={15} /></button></div>}
     {resetConfirm && <ConfirmDialog title={t('resetConfirm')} description={t('resetDescription')} confirmText={t('confirm')} onCancel={() => setResetConfirm(false)} onConfirm={resetSettings} t={t} />}

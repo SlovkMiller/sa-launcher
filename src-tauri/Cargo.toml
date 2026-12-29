@@ -1,6 +1,6 @@
 [package]
 name = "sa-launcher"
-version = "0.1.0"
+version = "0.1.8"
 description = "Launcher desktop para Grand Theft Auto: San Andreas"
 authors = ["SA Launcher"]
 edition = "2021"

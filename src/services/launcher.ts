@@ -10,9 +10,9 @@ export const launchGame = (path: string, argumentsText: string, profileType: Pro
 
 export const detectInstallation = () => invoke<InstallationCheck>('detect_installation');
 export const listInstalledMods = (gamePath: string | null) => invoke<import('../types').InstalledMod[]>('list_installed_mods', { gamePath });
-export const previewEssentialsPack = (archivePath: string, gamePath: string, includeFastman: boolean) =>
-  invoke<EssentialsPackPreview>('preview_essentials_pack', { archivePath, gamePath, includeFastman });
-export const prepareModProfile = (archivePath: string, gamePath: string, profileId: string, includeFastman: boolean) =>
-  invoke<{ modsPath: string; backupPath: string | null }>('prepare_mod_profile', { archivePath, gamePath, profileId, includeFastman });
+export const previewEssentialsPack = (archivePath: string, gamePath: string) =>
+  invoke<EssentialsPackPreview>('preview_essentials_pack', { archivePath, gamePath, includeFastman: false });
+export const prepareModProfile = (archivePath: string, gamePath: string, profileId: string) =>
+  invoke<{ modsPath: string; backupPath: string | null }>('prepare_mod_profile', { archivePath, gamePath, profileId, includeFastman: false });
 export const duplicateModProfile = (gamePath: string, sourceProfileId: string, targetProfileId: string) =>
   invoke<string>('duplicate_mod_profile', { gamePath, sourceProfileId, targetProfileId });

@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Copy, Gamepad2, Layers3, Leaf, MoreHorizontal, Plus, Sparkles, Check, CalendarDays, FolderOpen, Pencil, Trash2 } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Copy, Gamepad2, Layers3, Leaf, MoreHorizontal, Plus, Sparkles, Check, CalendarDays, FolderOpen, Pencil, Trash2, Search, SlidersHorizontal } from 'lucide-react';
 import type { AppState, Profile, ProfileSaveOptions, Translate } from '../types';
 import { ProfileEditor, ConfirmDialog } from '../components/Dialogs';
 
@@ -17,6 +17,12 @@ export default function ProfilesPage({ state, t, onSelect, onCreate, onEdit, onD
   const [editor, setEditor] = useState<{ mode: 'create' } | { mode: 'edit'; profile: Profile } | null>(null);
   const [confirm, setConfirm] = useState<Profile | null>(null);
   const [menu, setMenu] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<'all' | 'vanilla' | 'mods'>('all');
+  const visibleProfiles = useMemo(() => state.profiles.filter((item) => {
+    const matchesQuery = `${item.name} ${item.description}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
+    return matchesQuery && (filter === 'all' || item.type === filter);
+  }), [state.profiles, query, filter]);
   const profile = editor?.mode === 'edit' ? editor.profile : undefined;
   const save = async (data: Omit<Profile, 'id' | 'createdAt'>, setup?: ProfileSaveOptions) => {
     if (editor?.mode === 'edit') await onEdit(editor.profile.id, data, setup);
@@ -26,8 +32,9 @@ export default function ProfilesPage({ state, t, onSelect, onCreate, onEdit, onD
   return <div className="profiles-page page-enter">
     <div className="page-intro-row"><div><span className="eyebrow">SA LAUNCHER / LIBRARY</span><h2>{t('yourProfiles')}</h2><p>{t('profilesSubtitle')}</p></div><button className="button button-primary" onClick={() => setEditor({ mode: 'create' })}><Plus size={17} />{t('newProfile')}</button></div>
     <div className="profiles-meta"><span>{String(state.profiles.length).padStart(2, '0')} <span>{t('profileCount')}</span></span><div className="meta-rule" /><span className="meta-note">PERSISTIDO NESTE DISPOSITIVO</span></div>
+    <div className="profile-toolbar"><label className="profile-search"><Search size={16}/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t('profileSearch')} aria-label={t('profileSearch')}/></label><div className="profile-filters" aria-label={t('profileFilters')}><SlidersHorizontal size={14}/>{(['all','vanilla','mods'] as const).map((value)=><button key={value} className={filter === value ? 'selected' : ''} onClick={() => setFilter(value)}>{value === 'all' ? t('allProfiles') : value === 'vanilla' ? 'Vanilla' : t('moddedProfile')}</button>)}</div></div>
     <div className="profile-grid">
-      {state.profiles.map((item, index) => {
+      {visibleProfiles.map((item, index) => {
         const active = item.id === state.selectedProfileId;
         const Icon = icons[item.icon] ?? Layers3;
         return <article key={item.id} className={`profile-tile ${active ? 'is-active' : ''}`}>
@@ -39,6 +46,7 @@ export default function ProfilesPage({ state, t, onSelect, onCreate, onEdit, onD
           <span className="profile-index">{String(index + 1).padStart(2, '0')}</span>
         </article>;
       })}
+      {visibleProfiles.length === 0 && <div className="profile-empty"><Search size={22}/><strong>{t('noProfileResults')}</strong><span>{t('adjustProfileFilters')}</span></div>}
       <button className="new-profile-tile" onClick={() => setEditor({ mode: 'create' })}><span className="new-profile-icon"><Plus size={21} /></span><strong>{t('newProfile')}</strong><span>{t('createProfileHint')}</span></button>
     </div>
     {editor && <ProfileEditor title={editor.mode === 'edit' ? t('edit') : t('newProfile')} initial={profile} installationPath={state.installationPath} onCancel={() => setEditor(null)} onSave={save} t={t} />}

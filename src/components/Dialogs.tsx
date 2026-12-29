@@ -26,7 +26,6 @@ export function ProfileEditor({ initial, title, installationPath, onCancel, onSa
   const [profileType, setProfileType] = useState<ProfileType>(initial?.type ?? 'vanilla');
   const [modsPath, setModsPath] = useState(initial?.modsPath ?? '');
   const [packPath, setPackPath] = useState('');
-  const [includeFastman, setIncludeFastman] = useState(true);
   const [reinstallPack, setReinstallPack] = useState(false);
   const [preview, setPreview] = useState<EssentialsPackPreview | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
@@ -51,12 +50,12 @@ export function ProfileEditor({ initial, title, installationPath, onCancel, onSa
       return () => { cancelled = true; };
     }
     setPreviewLoading(true);
-    void previewEssentialsPack(packPath, installationPath, includeFastman)
+    void previewEssentialsPack(packPath, installationPath)
       .then((result) => { if (!cancelled) setPreview(result); })
       .catch((reason) => { if (!cancelled) setPreviewError(String(reason)); })
       .finally(() => { if (!cancelled) setPreviewLoading(false); });
     return () => { cancelled = true; };
-  }, [profileType, packPath, includeFastman, installationPath, t]);
+  }, [profileType, packPath, installationPath, t]);
 
   const chooseMods = async () => {
     const chosen = await open({ directory: true, multiple: false, title: t('chooseModsFolder') });
@@ -86,7 +85,7 @@ export function ProfileEditor({ initial, title, installationPath, onCancel, onSa
         modsPath: profileType === 'vanilla' ? (modsPath || null) : (initial?.modsPath ?? null),
         type: profileType,
         essentialsInstalled: initial?.essentialsInstalled ?? false,
-      }, needsPack ? { archivePath: packPath, includeFastman } : undefined);
+      }, needsPack ? { archivePath: packPath } : undefined);
     } catch (reason) {
       setError(String(reason));
     } finally {
@@ -121,7 +120,6 @@ export function ProfileEditor({ initial, title, installationPath, onCancel, onSa
           {needsPack ? <>
             <div className="field-label field-label-spaced">{t('essentialsPack')}</div>
             <button className="folder-select-row" type="button" onClick={() => void choosePack()}><FolderOpen size={16} /><span>{packPath || t('noPackSelected')}</span><span className="folder-action">{t('chooseFile')}</span></button>
-            <label className="fastman-option"><input type="checkbox" checked={includeFastman} onChange={(e) => setIncludeFastman(e.target.checked)} /><span><strong>{t('includeFastman')}</strong><small>{t('fastmanGlobalNote')}</small></span></label>
             {previewLoading && <div className="pack-preview-status">{t('checkingPack')}</div>}
             {preview && <div className="pack-preview-card">
               <div className="pack-preview-heading"><PackageCheck size={15} /><strong>{preview.files.length} {t('approvedFiles')}</strong><span>{preview.files.filter((file) => file.willBackup).length} {t('backupConflicts')}</span></div>

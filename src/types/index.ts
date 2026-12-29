@@ -1,4 +1,4 @@
-export type PageId = 'home' | 'explore' | 'library' | 'profiles' | 'modpacks' | 'installation' | 'settings';
+export type PageId = 'home' | 'explore' | 'library' | 'profiles' | 'modpacks' | 'installation' | 'settings' | 'news' | 'about';
 export type Language = 'pt-BR' | 'en';
 export type ProfileType = 'vanilla' | 'mods';
 
@@ -27,7 +27,6 @@ export interface EssentialsPackPreview {
 
 export interface ProfileSaveOptions {
   archivePath: string;
-  includeFastman: boolean;
 }
 
 export interface Settings {
