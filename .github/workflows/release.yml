@@ -58,16 +58,14 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $bundle = 'src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis'
-          $updateZip = Get-ChildItem $bundle -Filter '*-setup.nsis.zip' | Select-Object -First 1
           $installer = Get-ChildItem $bundle -Filter '*-setup.exe' | Select-Object -First 1
-          if ($null -eq $updateZip -or $null -eq $installer) { throw 'Tauri NSIS updater assets were not produced.' }
-          $signatureFile = "$($updateZip.FullName).sig"
-          if (-not (Test-Path $signatureFile)) { throw 'Tauri updater signature file was not produced.' }
+          if ($null -eq $installer) { throw 'Tauri NSIS installer was not produced.' }
+          $signatureFile = "$($installer.FullName).sig"
+          if (-not (Test-Path $signatureFile)) { throw 'Tauri NSIS installer signature was not produced.' }
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          Copy-Item $updateZip.FullName 'dist/SA-Launcher-Setup.nsis.zip' -Force
-          Copy-Item $signatureFile 'dist/SA-Launcher-Setup.nsis.zip.sig' -Force
           Copy-Item $installer.FullName 'dist/SA-Launcher-Setup.exe' -Force
-          $signature = (Get-Content 'dist/SA-Launcher-Setup.nsis.zip.sig' -Raw).Trim()
+          Copy-Item $signatureFile 'dist/SA-Launcher-Setup.exe.sig' -Force
+          $signature = (Get-Content 'dist/SA-Launcher-Setup.exe.sig' -Raw).Trim()
           $installerHash = (Get-FileHash 'dist/SA-Launcher-Setup.exe' -Algorithm SHA256).Hash.ToLowerInvariant()
           $tagUrl = "https://github.com/$env:GH_REPOSITORY/releases/download/v$env:RELEASE_VERSION"
           $manifest = [ordered]@{
@@ -80,7 +78,7 @@ jobs:
             platforms = @{
               'windows-x86_64' = @{
                 signature = $signature
-                url = "$tagUrl/SA-Launcher-Setup.nsis.zip"
+                url = "$tagUrl/SA-Launcher-Setup.exe"
               }
             }
           }
@@ -93,8 +91,7 @@ jobs:
         run: |
           gh release create "v$env:RELEASE_VERSION" `
             'dist/SA-Launcher-Setup.exe' `
-            'dist/SA-Launcher-Setup.nsis.zip' `
-            'dist/SA-Launcher-Setup.nsis.zip.sig' `
+            'dist/SA-Launcher-Setup.exe.sig' `
             'dist/latest.json' `
             --repo $env:GITHUB_REPOSITORY `
             --target $env:GITHUB_SHA `
