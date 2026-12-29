@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { openPath } from '@tauri-apps/plugin-opener';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { check as checkForUpdate, type Update } from '@tauri-apps/plugin-updater';
@@ -38,9 +38,30 @@ export default function App() {
   const [notice, setNotice] = useState<Notice | null>(null);
   const [resetConfirm, setResetConfirm] = useState(false);
   const [availableUpdate, setAvailableUpdate] = useState<Update | null>(null);
+  const [checkingUpdates, setCheckingUpdates] = useState(false);
   const [installingUpdate, setInstallingUpdate] = useState(false);
   const [updateProgress, setUpdateProgress] = useState('');
+  const updateCheckInProgress = useRef(false);
   const t = useCallback((key: string) => translate(state?.settings.language ?? 'pt-BR', key), [state?.settings.language]);
+  const showNotice = useCallback((text: string, kind: Notice['kind'] = 'success') => {
+    setNotice({ id: Date.now(), text, kind });
+  }, []);
+  const runUpdateCheck = useCallback(async (manual: boolean) => {
+    if (updateCheckInProgress.current) return;
+    updateCheckInProgress.current = true;
+    setCheckingUpdates(true);
+    try {
+      const update = await checkForUpdate();
+      if (update) setAvailableUpdate(update);
+      else if (manual) showNotice(t('upToDate'));
+    } catch (error) {
+      console.warn('Não foi possível verificar atualizações:', error);
+      if (manual) showNotice(`${t('updateCheckFailed')} ${String(error)}`, 'error');
+    } finally {
+      updateCheckInProgress.current = false;
+      setCheckingUpdates(false);
+    }
+  }, [showNotice, t]);
 
   const refresh = useCallback(async () => {
     setLoading(true); setLoadError('');
@@ -66,19 +87,10 @@ export default function App() {
   useEffect(() => { void refresh(); }, [refresh]);
   useEffect(() => {
     if (!state) return;
-    let active = true;
-    const checkForUpdates = async () => {
-      try {
-        const update = await checkForUpdate();
-        if (active && update) setAvailableUpdate(update);
-      } catch (error) {
-        console.warn('Não foi possível verificar atualizações:', error);
-      }
-    };
-    void checkForUpdates();
-    const timer = window.setInterval(() => void checkForUpdates(), 30 * 60 * 1000);
-    return () => { active = false; window.clearInterval(timer); };
-  }, [state !== null]);
+    void runUpdateCheck(false);
+    const timer = window.setInterval(() => void runUpdateCheck(false), 30 * 60 * 1000);
+    return () => window.clearInterval(timer);
+  }, [state !== null, runUpdateCheck]);
   useEffect(() => {
     if (!state) return;
     const timer = window.setTimeout(() => {
@@ -87,9 +99,6 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [state, t]);
 
-  const showNotice = (text: string, kind: Notice['kind'] = 'success') => {
-    setNotice({ id: Date.now(), text, kind });
-  };
   useEffect(() => {
     if (!notice) return;
     const timer = window.setTimeout(() => setNotice(null), 3600);
@@ -221,7 +230,7 @@ export default function App() {
       {page === 'modpacks' && <ModpacksPage t={t} />}
       {page === 'profiles' && <ProfilesPage state={state} t={t} onSelect={selectProfile} onCreate={createProfile} onEdit={editProfile} onDuplicate={(id) => void duplicateProfile(id)} onDelete={deleteProfile} />}
       {page === 'installation' && <InstallationPage state={state} check={check} t={t} onSetPath={chooseInstall} onCheck={handleInstallCheck} />}
-      {page === 'settings' && <SettingsPage state={state} t={t} onSettings={updateSettings} onConfirmReset={() => setResetConfirm(true)} />}
+      {page === 'settings' && <SettingsPage state={state} t={t} onSettings={updateSettings} onConfirmReset={() => setResetConfirm(true)} onCheckUpdates={() => void runUpdateCheck(true)} checkingUpdates={checkingUpdates} />}
     </AppShell>
     {notice && <div className={`toast toast-${notice.kind}`} role="status"><span className="toast-icon">{notice.kind === 'success' ? <Check size={15} /> : <AlertTriangle size={15} />}</span><span>{notice.text}</span><button onClick={() => setNotice(null)} aria-label={t('close')}><X size={15} /></button></div>}
     {resetConfirm && <ConfirmDialog title={t('resetConfirm')} description={t('resetDescription')} confirmText={t('confirm')} onCancel={() => setResetConfirm(false)} onConfirm={resetSettings} t={t} />}
